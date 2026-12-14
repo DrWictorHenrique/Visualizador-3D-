@@ -31,7 +31,7 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
   text-align:right;line-height:1.4;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .mk{position:fixed;left:0;top:0;z-index:2;pointer-events:none;width:22px;height:22px;border-radius:50%;background:#fff;color:#1d1d1f;
   font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(20,20,22,.35),0 2px 10px rgba(0,0,0,.35);opacity:0}
-#cores{display:none}#cores.on{display:flex}
+#cores{display:none}#cores.on{display:flex}#bVer{display:none}#bVer.on{display:inline-block}
 #cores button[data-c]::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.5)}
 #cores button[data-c=branco]::before{background:#f8f8f6}#cores button[data-c=cinza]::before{background:#a9a7a2}#cores button[data-c=preto]::before{background:#141416}#cores button[data-c=aco]::before{background:linear-gradient(135deg,#9da1a6,#e6e8ea 50%,#9da1a6)}
 .curto{display:none}@media (max-width:620px){.longo{display:none}.curto{display:inline}}
@@ -76,10 +76,11 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
   <div id="dica">Arraste para girar &middot; dois dedos para mover &middot; pince ou role para aproximar no ponto &middot; toque duplo para ir até ali</div>
   <div class="lin"><div class="seg" role="group" aria-label="Vistas">
     <button data-v="parede" aria-pressed="true">Parede</button><button data-v="frente">Frente</button>
-    <button data-v="lateral">Lateral</button><button data-v="detalhe">Tela</button><button data-v="inter">Interruptores</button><button data-v="quadro">Quadro</button></div></div>
+    <button data-v="lateral">Lateral</button><button data-v="inter">Interruptores</button><button data-v="quadro">Quadro</button></div></div>
   <div class="lin">
     <div id="cores" class="seg" role="group" aria-label="Acabamento"><button data-c="branco" aria-pressed="true">Branco</button><button data-c="cinza" aria-pressed="false">Cinza</button><button data-c="preto" aria-pressed="false">Preto</button><button data-c="aco" aria-pressed="false">Aço Escovado</button></div>
     <button id="bTour" aria-pressed="false">&#9654; Apresentar</button>
+    <button id="bVer" aria-pressed="false">Ver verso</button>
     <button id="bMat" aria-pressed="false">Ver materiais</button>
     <button id="bNoite" aria-pressed="false">Noite</button>
     <button id="bLed" aria-pressed="true">LED ligado</button>
@@ -154,8 +155,8 @@ function matAmb(modo){return new THREE.ShaderMaterial({toneMapped:false,
 const amb=new THREE.Group(); scene.add(amb);
 const plano=(w,h,mat)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);
 const alvos=[];
-const parede=plano(CANTO+4000,FTOP+400,matAmb(0)); parede.position.set((CANTO-4000)/2,(FTOP+400)/2,0); amb.add(parede);
-const piso=plano(CANTO+4000,6500,matAmb(1)); piso.rotation.x=-Math.PI/2; piso.position.set((CANTO-4000)/2,0,3250); amb.add(piso);
+const parede=plano(CANTO+8000,FTOP+400,matAmb(0)); parede.position.set((CANTO-8000)/2,(FTOP+400)/2,0); amb.add(parede);
+const piso=plano(CANTO+8000,6500,matAmb(1)); piso.rotation.x=-Math.PI/2; piso.position.set((CANTO-8000)/2,0,3250); amb.add(piso);
 const lateral=plano(6500,FTOP+400,matAmb(2)); lateral.rotation.y=-Math.PI/2; lateral.position.set(CANTO,(FTOP+400)/2,3250); amb.add(lateral);
 alvos.push(parede,piso,lateral);
 const somParede=plano(CANTO+3000,FTOP,new THREE.ShadowMaterial({opacity:.3}));
@@ -272,7 +273,9 @@ const vidroPreto=new THREE.MeshPhysicalMaterial({color:0x050506,roughness:.05,cl
 
 const expo=new THREE.Group(); scene.add(expo);
 const CAM=[]; // objetos que se afastam na vista de materiais: nível 0 parede ... 4 frente
-function ad(o,n){expo.add(o);CAM.push({o,z0:o.position.z,n});return o;}
+const PIV=new THREE.Vector3(PCX,PCY,ZM);
+const conj=new THREE.Group(); conj.position.copy(PIV); expo.add(conj);
+function ad(o,n){if(n>=1){o.position.sub(PIV);conj.add(o);}else expo.add(o);CAM.push({o,z0:o.position.z,n});return o;}
 function anel(w,h,r,t,esp,mat){const s=arcShape(w,h,r),f=arcShape(w-2*t,h-2*t,Math.max(2,r-t));
   const furo=new THREE.Path(f.getPoints(24).map(p=>new THREE.Vector2(p.x+t,p.y+t)));s.holes.push(furo);
   const g=new THREE.ExtrudeGeometry(s,{depth:esp,bevelEnabled:false,curveSegments:24});g.translate(-w/2,-h/2,0);
@@ -280,8 +283,15 @@ function anel(w,h,r,t,esp,mat){const s=arcShape(w,h,r),f=arcShape(w-2*t,h-2*t,Ma
 /* painel sobre moldura com LED; sombra de contato e halo na parede */
 const aoParede=campo(PW,PH,PR,260,{sombra:true,A:.42,s1:30,s2:110}); aoParede.position.set(PCX+10,PCY-30,3); ad(aoParede,0);
 const halo=campo(PW-80,PH-80,30,420); halo.position.set(PCX,PCY,4); ad(halo,0);
-const matMold=bordaLed(); const mold=anel(PW-80,PH-80,30,6,ZM,matMold); mold.position.set(PCX,PCY,0); ad(mold,1);
+const VAO=25;  // folga entre moldura e parede no 3D (real: 15 mm), por onde sai a luz
+const matMold=bordaLed(); const mold=anel(PW-80,PH-80,30,6,ZM-VAO,matMold); mold.position.set(PCX,PCY,VAO); ad(mold,1);
+{const fita=new THREE.MeshBasicMaterial({color:LEDCOR,toneMapped:false}),base=new THREE.MeshStandardMaterial({color:0xe8e8e8,roughness:.5});
+ const lw=PW-80-12-24,lh=PH-80-12-24;
+ [[lw,10,0,lh/2],[lw,10,0,-lh/2],[10,lh,lw/2,0],[10,lh,-lw/2,0]].forEach(([w,h,x,y])=>{
+   const b=new THREE.Mesh(new THREE.BoxGeometry(w+4,h+4,2),base);b.position.set(PCX+x,PCY+y,ZM-1);ad(b,1);
+   const f=new THREE.Mesh(new THREE.BoxGeometry(w,h,1.2),fita);f.position.set(PCX+x,PCY+y,ZM-2.4);ad(f,1);});}
 const painel=bloco(PW,PH,PR,6,[acrFace,acrBorda],.8); painel.position.set(PCX,PCY,ZM); ad(painel,1);
+{const vp=placa(PW-2,PH-2,PR-1,new THREE.MeshStandardMaterial({color:0xf1f1ef,roughness:.45}));vp.rotation.y=Math.PI;vp.position.set(PCX,PCY,ZM-.4);ad(vp,1);}
 
 /* fixação: barra francesa de alumínio (parede + painel), fonte 24 V e tomada atrás do painel */
 const caixa=(w,h,d,mat,x,y,z,n)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;alvos.push(m);return ad(m,n);};
@@ -383,22 +393,22 @@ const cort=plano(1500,2700,new THREE.MeshBasicMaterial({map:texCort,transparent:
 cort.position.set(fz1+60+750,1350,140); lado.add(cort); alvos.push(cort);
 
 /* ---------- Quadro de automação (à esquerda): tampa com encaixe macho e fêmea ---------- */
-const QSX=.3825,QSY=.354,QW=238/QSX,QH=422/QSY,QR=-1250,QL=QR-QW,QT=1722;  // foto do quadro (px/mm); a porta começa em QR
-const QCX=QL+(144.5/QSX),QCY=QT-(202.5/QSY);                               // centro do quadro (332 x 720 x 40)
-{const tc=new THREE.TextureLoader().load('concreto.jpg');tc.colorSpace=THREE.SRGBColorSpace;tc.wrapS=tc.wrapT=THREE.MirroredRepeatWrapping;
- const w=4600,h=3000;tc.repeat.set(w/1500,h/940);
- const cp=plano(w,h,new THREE.MeshBasicMaterial({map:tc,color:new THREE.Color(1.47,1.5,1.55),toneMapped:false}));
+const QCX=-1494,QCY=1150;                       // centro da placa do quadro (332 x 720 x 40)
+const QFW=773,QFH=1096,QL=QCX-363,QT=QCY+553;      // foto do quadro (2,35 px/mm, recortada)
+const QR=QL+606;                                   // início da porta preta, como na foto
+{const tc=new THREE.TextureLoader().load('concreto-quadro.jpg');tc.colorSpace=THREE.SRGBColorSpace;tc.wrapS=tc.wrapT=THREE.MirroredRepeatWrapping;
+ const w=7000,h=3000;tc.repeat.set(w/1100,h/690);
+ const cp=plano(w,h,new THREE.MeshBasicMaterial({map:tc,toneMapped:false}));
  cp.position.set(-40-w/2,h/2,2);scene.add(cp);alvos.push(cp);matsInt.push(cp.material);}
-// porta de madeira escura à direita do quadro, como na foto
-{const tp=tela(256,1024,(g,w,h)=>{g.fillStyle='#2a2522';g.fillRect(0,0,w,h);
-   for(let x=0;x<w;x+=2){g.fillStyle=`rgba(${Math.random()<.5?'0,0,0':'255,240,220'},${Math.random()*.018})`;g.fillRect(x,0,2,h);}
-   g.fillStyle='#161312';g.fillRect(0,0,10,h);g.fillRect(w-6,0,6,h);});
+{const tp=tela(256,1024,(g,w,h)=>{g.fillStyle='#100f0f';g.fillRect(0,0,w,h);
+   g.fillStyle='#2b1d16';g.fillRect(0,0,12,h);g.fillStyle='#1b1512';g.fillRect(w-6,0,6,h);
+   g.fillStyle='#3a3836';for(const y of[200,520,860])g.fillRect(8,y,5,40);});
  const porta=plano(900,2250,new THREE.MeshBasicMaterial({map:tp,toneMapped:false}));
- porta.position.set(QR+450,1125,6);scene.add(porta);alvos.push(porta);matsInt.push(porta.material);
- const verga=plano(900,40,new THREE.MeshBasicMaterial({color:0x161312,toneMapped:false}));verga.position.set(QR+450,2270,7);scene.add(verga);matsInt.push(verga.material);}
+ porta.position.set(QR+450,1125,3);scene.add(porta);alvos.push(porta);matsInt.push(porta.material);
+ const verga=plano(940,45,new THREE.MeshBasicMaterial({color:0x1d1612,toneMapped:false}));verga.position.set(QR+450,2272,3.5);scene.add(verga);matsInt.push(verga.material);}
 const texQ=carrega('quadro.png',THREE.SRGBColorSpace);
-const fotoQ=plano(QW,QH,new THREE.MeshBasicMaterial({map:texQ,transparent:true,toneMapped:false,depthWrite:false}));
-fotoQ.position.set(QL+QW/2,QT-QH/2,4);scene.add(fotoQ);matsInt.push(fotoQ.material);
+const fotoQ=plano(QFW,QFH,new THREE.MeshBasicMaterial({map:texQ,transparent:true,toneMapped:false,depthWrite:false}));
+fotoQ.position.set(QL+QFW/2,QT-QFH/2,4);scene.add(fotoQ);matsInt.push(fotoQ.material);
 const TQW=400,TQH=800,TQZ=60;
 // base macho: quadro de tiras de acrílico 6 mm fixado na parede, por dentro da tampa
 const BMW=TQW-20-12-1,BMH=TQH-20-12-1;
@@ -434,8 +444,8 @@ Object.assign(ctl,{enableDamping:true,dampingFactor:.08,enablePan:true,screenSpa
   minDistance:180,maxDistance:4200,minPolarAngle:Math.PI*.3,maxPolarAngle:Math.PI*.64,rotateSpeed:.5,panSpeed:1,zoomSpeed:1.1});
 ctl.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
 ctl.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
-const SALA={x0:-4200,x1:CANTO-160,y0:250,y1:2600,z0:160,z1:5400};
-const ALVO={x0:-3200,x1:CANTO,y0:150,y1:2500,z0:0,z1:5400};
+const SALA={x0:-7500,x1:CANTO-160,y0:250,y1:2600,z0:160,z1:5400};
+const ALVO={x0:-6500,x1:CANTO,y0:150,y1:2500,z0:0,z1:5400};
 const v3=new THREE.Vector3();
 function limita(){v3.set(Math.min(ALVO.x1,Math.max(ALVO.x0,ctl.target.x)),Math.min(ALVO.y1,Math.max(ALVO.y0,ctl.target.y)),Math.min(ALVO.z1,Math.max(ALVO.z0,ctl.target.z)));
   const d=v3.clone().sub(ctl.target);ctl.target.add(d);cam.position.add(d);
@@ -457,7 +467,7 @@ const VIS={parede:vistaParede,
 let tw=null;
 function aplica(v,anim){const d=VIS[v]();marca(v);voar(d.p,d.t,d.fov,anim);}
 function voar(p,t,fov,anim=true){if(!anim){cam.position.copy(p);ctl.target.copy(t);cam.fov=fov;cam.updateProjectionMatrix();ctl.update();return;}
-  tw={p0:cam.position.clone(),t0:ctl.target.clone(),f0:cam.fov,p,t,fov,ini:performance.now(),dur:1200};}
+  tw={p0:cam.position.clone(),t0:ctl.target.clone(),f0:cam.fov,p,t,fov,ini:performance.now(),dur:tourT?900:1200};}
 function marca(v){document.querySelectorAll('.seg button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));}
 document.querySelectorAll('.seg button[data-v]').forEach(b=>b.onclick=()=>aplica(b.dataset.v,true));
 var area=null;
@@ -479,18 +489,19 @@ ren.domElement.addEventListener('pointerup',e=>{if(!desce)return;const mov=Math.
 
 /* ---------- Vista de materiais: camadas se afastam e cada uma ganha rótulo ---------- */
 const GAP=150;let mat=0,matA=0;
-function ancora(x,y,z,n,t,sub,grupo){const o=new THREE.Object3D();o.position.set(x,y,z);if(grupo)grupo.add(o);else ad(o,n);
+function ancora(x,y,z,n,t,sub,grupo,vs=0){const o=new THREE.Object3D();o.position.set(x,y,z);if(grupo)grupo.add(o);else ad(o,n);
   const d=document.createElement('div');d.className='mk';document.getElementById('rotulos').appendChild(d);
-  return {o,d,t,sub,lado:!!grupo,v:new THREE.Vector3()};}
+  return {o,d,t,sub,vs,lado:!!grupo,v:new THREE.Vector3()};}
 const ROT=[
   ancora(...P(400,170),ZP+3,2,'Logo HomeKit','Peça Já Produzida'),
   ancora(PX0+30,PY1-430,ZP,1,'Painel','Acrílico Branco 6mm'),
+  ancora(PCX+380,YB[0]-14,ZM-10,1,'Barra Francesa · Painel','Alumínio, Colada no Verso',null,2),
   ancora(...P(330,1160),ZP,1,'Textos e Logo Linked','Adesivo DTF'),
   ancora(mx-MOD/2+20,my+MOD/2-20,ZP+MOD_AF+6,3,'Módulo da Tela','Acrílico Branco 6mm'),
   ancora(mx-ESPM/2,my-40,ZP+MOD_AF/2,2,'Espaçador','Acrílico Branco 6mm'),
   ancora(...P(115,1015),ZP+6,2,'Bases dos Produtos','Acrílico Branco 6mm'),
-  ancora(PX0+40,PCY-40,ZM/2,1,'Moldura','Tiras de Acrílico Branco 6mm'),
-  ancora(PCX+180,PY0+40,ZM/2,1,'Fita LED COB','Branco Quente'),
+  ancora(PX0+40,PCY-40,VAO+(ZM-VAO)/2,1,'Moldura','Tiras de Acrílico Branco 6mm',null,1),
+  ancora(PCX+180,PY0+40+6+12,ZM-3,1,'Fita LED COB','Branco Quente, Oculta e Voltada para a Parede',null,1),
   ancora(PCX-400,YB[0],10,0,'Barra Francesa','Alumínio, na Parede e no Painel'),
   ancora(PCX+110,PY0+200,28,0,'Fonte 24V e Tomada','Atrás do Painel'),
   ancora(-TQW/2+40,TQH/2-80,TQZ,0,'Tampa do Quadro · Fêmea','Acrílico Branco 6mm',tampaG),
@@ -501,24 +512,27 @@ const ROT=[
 var ROTQ=ROT.find(r=>r.t.startsWith('Tampa do Quadro')),ROTF=ROT.find(r=>r.t.startsWith('Fundo'));
 const leg=document.getElementById('leg'),legOl=leg.querySelector('ol');let legSig='';
 const bM=document.getElementById('bMat');
+let ver=0,verA=0;const bV=document.getElementById('bVer');
+bV.onclick=()=>{verA=verA?0:1;bV.setAttribute('aria-pressed',!!verA);bV.textContent=verA?'Ver frente':'Ver verso';marca('');
+  voar(verA?new THREE.Vector3(PCX-700,PCY+200,retrato()?4300:3400):VIS.frente().p,verA?new THREE.Vector3(PCX,PCY,700):VIS.frente().t,44);};
 /* apresentação: percorre o projeto sozinho; qualquer toque interrompe */
 const bT=document.getElementById('bTour'),tTxt=document.getElementById('tourTxt');let tourT=null;
 const ROTEIRO=[['parede','Expositor Apple Home na parede'],['frente','Painel 970 × 1600mm · LED Branco Quente'],['detalhe','Apple HomeView em Destaque'],
-  ['mat','Materiais e Fixação'],['montar',''],['inter','Parede de Interruptores'],['quadro','Tampa do Quadro de Automação'],['parede','Showroom Linked']];
+  ['mat','Materiais e Fixação'],['montar',''],['verso','Verso · LED Oculto, Voltado para a Parede'],['desvirar',''],['inter','Parede de Interruptores'],['quadro','Tampa do Quadro de Automação'],['parede','Showroom Linked']];
 function paraTour(){if(!tourT)return;clearTimeout(tourT);tourT=null;bT.setAttribute('aria-pressed','false');bT.innerHTML='&#9654; Apresentar';tTxt.classList.remove('on');}
 function passo(i){if(i>=ROTEIRO.length){paraTour();return;}const [v,t]=ROTEIRO[i];
-  if(v==='mat'){if(!matA)bM.onclick();}else if(v==='montar'){if(matA)bM.onclick();}else{if(matA)bM.onclick();aplica(v,true);}
+  if(v==='mat'){if(!matA)bM.onclick();}else if(v==='montar'){if(matA)bM.onclick();}else if(v==='verso'){if(!verA)bV.onclick();}else if(v==='desvirar'){if(verA)bV.onclick();}else{if(matA)bM.onclick();if(verA)bV.onclick();aplica(v,true);}
   if(t){tTxt.textContent=t;tTxt.classList.add('on');}else tTxt.classList.remove('on');
-  tourT=setTimeout(()=>passo(i+1),v==='montar'?1600:4200);}
+  tourT=setTimeout(()=>passo(i+1),v==='montar'||v==='desvirar'?1100:2700);}
 bT.onclick=()=>{if(tourT){paraTour();return;}bT.setAttribute('aria-pressed','true');bT.innerHTML='&#10073;&#10073; Parar';dica.classList.add('off');tourT=setTimeout(()=>{},0);passo(0);};
 bM.onclick=()=>{matA=matA?0:1;bM.setAttribute('aria-pressed',!!matA);bM.textContent=matA?'Montar':'Ver materiais';
   if(ctl.target.x<QR+300){marca('');const v=VIS.quadro();voar(matA?new THREE.Vector3(QCX+(retrato()?60:450),QCY+250,retrato()?3900:2000):v.p,matA?new THREE.Vector3(QCX-(retrato()?215:300),QCY-30,180):v.t,v.fov);}
   if(ctl.target.z<1800&&ctl.target.x>200){marca('');voar(matA?new THREE.Vector3(PCX-(retrato()?2900:2300),PCY+(retrato()?330:150),retrato()?2300:1500):VIS.frente().p,
     matA?new THREE.Vector3(PCX,PCY+(retrato()?170:-60),420):VIS.frente().t,matA?44:VIS.frente().fov);}};
-function rotulos(){const op=Math.max(0,Math.min(1,(mat-.45)/.4));
+function rotulos(){const op=Math.max(0,Math.min(1,(Math.max(mat,ver)-.45)/.4));
   ROT.forEach(r=>{r.v.setFromMatrixPosition(r.o.matrixWorld).project(cam);
     r.x=(r.v.x*.5+.5)*innerWidth;r.y=(-r.v.y*.5+.5)*innerHeight;
-    r.vis=r.v.z<1&&Math.abs(r.v.x)<.98&&Math.abs(r.v.y)<.98&&(r.lado?matA:1);});
+    r.vis=r.v.z<1&&Math.abs(r.v.x)<.98&&Math.abs(r.v.y)<.98&&(r.lado?matA:1)&&(verA?r.vs>0:r.vs<2)&&(verA||matA);});
   const vis=ROT.filter(r=>r.vis);
   const sig=vis.map(r=>r.t).join('|');
   if(sig!==legSig){legSig=sig;legOl.innerHTML='';vis.forEach((r,k)=>{const li=document.createElement('li');
@@ -540,7 +554,7 @@ function luzes(){const L=led;
   somParede.material.opacity=.3-.2*noite;
   halo.material.uniforms.k.value=L*(.42+.95*noite);
   haloMod.material.uniforms.k.value=L*(.5+.7*noite);
-  acrBorda.emissiveIntensity=L*(.3+.8*noite); matMold.emissiveIntensity=L*(.55+.9*noite); bMod.emissiveIntensity=L*(.45+.8*noite);
+  acrBorda.emissiveIntensity=L*(.3+.8*noite); matMold.emissiveIntensity=L*(.12+.3*noite); bMod.emissiveIntensity=L*(.45+.8*noite);
   matTela.color.setScalar(1-.25*noite);
   const f=1-.7*noite; matsInt.forEach(m=>m.color.setScalar(f)); cort.material.color.setScalar(1-.75*noite);
   ren.toneMappingExposure=1.12-.2*noite;}
@@ -557,13 +571,17 @@ aplica('parede',false);
   luzes();
   mat+=(matA-mat)*(1-Math.exp(-dt*3.5)); if(Math.abs(matA-mat)<1e-3)mat=matA;
   CAM.forEach(c=>c.o.position.z=c.z0+(c.n?380+(c.n-1)*GAP:0)*mat);
+  ver+=(verA-ver)*(1-Math.exp(-dt*3)); if(Math.abs(verA-ver)<1e-3)ver=verA;
+  {const e=ease(ver);conj.position.set(PCX,PCY,ZM+720*e);conj.rotation.y=Math.PI*e;
+   halo.visible=aoParede.visible=e<.5;}
   {const e=ease(mat);tampaG.position.set(QCX-(retrato()?430:560)*e,QCY,330*e);tampaG.rotation.y=-2.3*e;}
   {const na=ctl.target.x<QR+300?'quadro':(ctl.target.x>CANTO-500&&ctl.target.z>2300?'inter':null);
-   if(na!==area){area=na;document.getElementById('cores').classList.toggle('on',!!area);marcaCor();}}
+   if(na!==area){area=na;document.getElementById('cores').classList.toggle('on',!!area);marcaCor();}
+   bV.classList.toggle('on',ctl.target.x>200&&ctl.target.z<1800||!!verA);}
   if(tw){ctl.minAzimuthAngle=-Infinity;ctl.maxAzimuthAngle=Infinity;}
   else{const lat=ctl.target.x>CANTO-500&&ctl.target.z>1200;
     const qd=ctl.target.x<QR+300;
-    ctl.minAzimuthAngle=lat?-Math.PI/2-.9:(qd?-.6:-1.25);ctl.maxAzimuthAngle=lat?-Math.PI/2+.9:(qd?.6:.9);}
+    ctl.minAzimuthAngle=lat?-Math.PI/2-.9:(qd?-1.2:-1.25);ctl.maxAzimuthAngle=lat?-Math.PI/2+.9:(qd?1.0:.9);}
   if(tw){const k=ease(Math.min(1,(agora-tw.ini)/tw.dur));
     cam.position.lerpVectors(tw.p0,tw.p,k);ctl.target.lerpVectors(tw.t0,tw.t,k);cam.fov=tw.f0+(tw.fov-tw.f0)*k;cam.updateProjectionMatrix();
     if(k>=1)tw=null;}
