@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1b1b1d">
+<title>Linked · Expositor Apple Home</title>
+<style>
+:root{--tx:#f5f5f7;--tx2:rgba(245,245,247,.66);--btn:rgba(28,28,30,.55);--btnb:rgba(255,255,255,.16);--btnh:rgba(60,60,64,.7);--on:#f5f5f7;--ontx:#1d1d1f}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden;background:#1b1b1d;color:var(--tx);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+#app{position:fixed;inset:0}canvas{display:block;touch-action:none}
+#cap{position:fixed;top:0;left:0;right:0;padding:calc(16px + env(safe-area-inset-top)) 16px 0;text-align:center;pointer-events:none;z-index:3;
+  text-shadow:0 1px 12px rgba(0,0,0,.45)}
+#cap h1{font-size:15px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+#cap p{font-size:12px;margin-top:5px;color:var(--tx2);letter-spacing:.03em;line-height:1.5}
+#hud{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(14px + env(safe-area-inset-bottom));
+  display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;z-index:3}
+.lin{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.seg{display:flex;padding:3px;border-radius:999px;background:var(--btn);border:1px solid var(--btnb);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);pointer-events:auto}
+.seg button{border:0;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+button{pointer-events:auto;border:1px solid var(--btnb);background:var(--btn);color:var(--tx);font:inherit;font-size:13px;
+  letter-spacing:.02em;padding:8px 15px;border-radius:999px;cursor:pointer;backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);transition:background .2s,color .2s;min-height:36px}
+button:hover{background:var(--btnh)}
+.seg button:hover{background:rgba(255,255,255,.1)}
+button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on);color:var(--ontx)}
+#dica{font-size:11.5px;color:var(--tx2);letter-spacing:.04em;transition:opacity .6s;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#dica.off{opacity:0}
+#nota{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));font-size:10.5px;color:var(--tx2);z-index:3;pointer-events:none;
+  text-align:right;line-height:1.4;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+#carr{position:fixed;inset:0;display:grid;place-items:center;font-size:13px;letter-spacing:.12em;color:var(--tx2);
+  background:#1b1b1d;transition:opacity .6s;z-index:9}
+#carr.off{opacity:0;pointer-events:none}
+@media (max-width:620px){#cap h1{font-size:12.5px}#cap p{font-size:10.5px}#nota{display:none}
+  button{font-size:12px;padding:7px 11px}}
+</style></head><body>
+<div id="app"></div>
+<div id="cap"><h1>Expositor Apple Home</h1>
+<p>Painel 970 &times; 1600 mm &middot; acrílico branco &middot; LED retroiluminado 3000&nbsp;K</p></div>
+<div id="nota">Simulação sobre foto do local.<br>Cores e brilho aproximados.</div>
+<div id="hud">
+  <div id="dica">Arraste para olhar em volta &middot; pince ou role para aproximar</div>
+  <div class="lin"><div class="seg" role="group" aria-label="Vistas">
+    <button data-v="parede" aria-pressed="true">Parede</button><button data-v="frente">Frente</button>
+    <button data-v="lateral">Lateral</button><button data-v="detalhe">Detalhe</button></div></div>
+  <div class="lin">
+    <button id="bNoite" aria-pressed="false">Noite</button>
+    <button id="bLed" aria-pressed="true">LED ligado</button>
+  </div>
+</div>
+<div id="carr">carregando…</div>
+<script type="importmap">
+{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js",
+"three/addons/":"https://unpkg.com/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------- Medidas reais (mm). Origem: canto esquerdo da foto, piso, face da parede. ---------- */
+const FOTO={w:1086,h:1448,s:0.338,piso:1236};          // px, px/mm, linha do piso em px
+const FW=FOTO.w/FOTO.s, FH=FOTO.h/FOTO.s;              // tamanho da foto no plano da parede
+const FTOP=FOTO.piso/FOTO.s, FBOT=FTOP-FH;
+const CANTO=892/FOTO.s;                                 // canto da parede à direita (fim do vão)
+const CAM0=new THREE.Vector3(543/FOTO.s,(FOTO.piso-724)/FOTO.s,1088/FOTO.s); // câmera que tirou a foto
+const PW=970,PH=1600,PR=70;
+const PX0=487/FOTO.s+113.5, PY0=390, PY1=PY0+PH;        // painel centralizado no vão de 1197 mm
+const PCX=PX0+PW/2, PCY=PY0+PH/2;
+const ZM=40, ZP=ZM+6;                                   // moldura de afastamento e face do painel
+const P=(x,y)=>[PX0+x,PY1-y];                           // coordenada do layout (do topo) -> mundo
+
+const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.setSize(innerWidth,innerHeight);
+ren.outputColorSpace=THREE.SRGBColorSpace;
+ren.toneMapping=THREE.ACESFilmicToneMapping; ren.toneMappingExposure=1.0;
+ren.shadowMap.enabled=true; ren.shadowMap.type=THREE.PCFSoftShadowMap;
+document.getElementById('app').appendChild(ren.domElement);
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x1b1b1d);
+const pm=new THREE.PMREMGenerator(ren);
+scene.environment=pm.fromScene(new RoomEnvironment(),0.04).texture;
+
+const loader=new THREE.TextureLoader();
+const espera=[];
+const carrega=u=>{const p=new Promise(r=>loader.load(u,r));espera.push(p);return p;};
+
+/* ---------- Ambiente: a foto projetada a partir da câmera original sobre parede, piso e parede lateral ---------- */
+const cam0=new THREE.PerspectiveCamera(2*Math.atan(724/1088)*180/Math.PI,FOTO.w/FOTO.h,10,20000);
+cam0.position.copy(CAM0); cam0.lookAt(CAM0.x,CAM0.y,0); cam0.updateMatrixWorld(); cam0.updateProjectionMatrix();
+const projView=new THREE.Matrix4().multiplyMatrices(cam0.projectionMatrix,cam0.matrixWorldInverse);
+const U={foto:{value:null},pv:{value:projView},brilho:{value:1}};
+const matFoto=new THREE.ShaderMaterial({uniforms:U,toneMapped:false,
+  vertexShader:`varying vec3 vW;void main(){vec4 w=modelMatrix*vec4(position,1.);vW=w.xyz;gl_Position=projectionMatrix*viewMatrix*w;}`,
+  fragmentShader:`uniform sampler2D foto;uniform mat4 pv;uniform float brilho;varying vec3 vW;
+  void main(){vec4 c=pv*vec4(vW,1.);vec2 uv=c.xy/c.w*.5+.5;
+    vec2 o=max(vec2(0.),max(-uv,uv-1.));float fora=length(o);
+    vec3 col=texture2D(foto,clamp(uv,.002,.998)).rgb;
+    col=mix(col,vec3(.16,.16,.17),smoothstep(0.,.18,fora));
+    gl_FragColor=vec4(col*brilho,1.);}`});
+carrega('parede.jpg').then(t=>{t.colorSpace=THREE.NoColorSpace;t.anisotropy=8;U.foto.value=t;});
+const amb=new THREE.Group(); scene.add(amb);
+const plano=(w,h,mat)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h,1,1),mat);
+const parede=plano(CANTO+3000,FTOP+600,matFoto); parede.position.set((CANTO-3000)/2,FTOP/2-300+300,0); amb.add(parede);
+const piso=plano(CANTO+3000,6000,matFoto); piso.rotation.x=-Math.PI/2; piso.position.set((CANTO-3000)/2,0,3000); amb.add(piso);
+const lateral=plano(6000,FTOP+600,matFoto); lateral.rotation.y=-Math.PI/2; lateral.position.set(CANTO,FTOP/2,3000); amb.add(lateral);
+
+/* sombras recebidas por cima da foto */
+const somParede=plano(CANTO+3000,FTOP,new THREE.ShadowMaterial({opacity:.34}));
+somParede.position.set((CANTO-3000)/2,FTOP/2,.6); somParede.receiveShadow=true; scene.add(somParede);
+
+/* ---------- Brilho do LED na parede (SDF do retângulo arredondado da moldura) ---------- */
+function brilho(w,h,r,margem,cor){
+  const g=new THREE.PlaneGeometry(w+2*margem,h+2*margem);
+  const m=new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,toneMapped:false,
+    uniforms:{b:{value:new THREE.Vector2(w/2,h/2)},r:{value:r},k:{value:1},m:{value:margem},cor:{value:new THREE.Color(cor)},s1:{value:28},s2:{value:150}},
+    vertexShader:`varying vec2 p;void main(){p=position.xy;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+    fragmentShader:`uniform vec2 b;uniform float r,k,s1,s2,m;uniform vec3 cor;varying vec2 p;
+      float sd(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
+      void main(){float d=max(sd(p,b,r),0.);float i=(.85*exp(-d/s1)+.55*exp(-d/s2))*(1.-smoothstep(m*.55,m*.98,d));
+        gl_FragColor=vec4(cor*i*k,1.);}`});
+  return new THREE.Mesh(g,m);
+}
+const halo=brilho(PW-80,PH-80,30,420,0xffb46a); halo.position.set(PCX,PCY,1.2); scene.add(halo);
+
+/* ---------- Texturas desenhadas ---------- */
+function tela(w,h,f){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t;}
+const FONTE='-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif';
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+
+/* face do painel: legendas e logo Linked em impressão UV (2 px por mm) */
+const K2=2;
+const texPainel=tela(PW*K2,PH*K2,(g,w,h)=>{
+  g.fillStyle='#f6f6f4';g.fillRect(0,0,w,h);
+  g.scale(K2,K2);g.textAlign='center';g.fillStyle='#5a5a5f';
+  g.font='300 24px '+FONTE;g.fillText('Bticino Living Now',PW/2,1170);g.fillText('Aqara S100',PW/2,1495);
+  g.fillStyle='#c9c9c9';g.fillRect((PW-300)/2,1202,300,1);
+  // Linked (provisório até chegar o vetor oficial)
+  g.save();g.translate(PW/2,1520);g.scale(.4,.4);g.strokeStyle='#1d1d1f';g.lineWidth=7;g.lineJoin='round';
+  g.beginPath();g.moveTo(-150,40);g.lineTo(-115,8);g.lineTo(-80,40);g.lineTo(-80,78);g.lineTo(-150,78);g.closePath();g.stroke();
+  g.fillStyle='#1d1d1f';g.textAlign='left';g.font='700 72px '+FONTE;g.fillText('Linked',-62,60);
+  g.font='400 14.5px '+FONTE;g.fillText('AUTOMAÇÃO RESIDENCIAL',-60,80);g.restore();
+});
+
+/* tela do Apple HomeView (1088 x 1088) */
+function icone(g,tipo,x,y,s,cor){g.save();g.translate(x,y);g.scale(s,s);g.strokeStyle=cor;g.fillStyle=cor;g.lineWidth=6;g.lineCap='round';g.lineJoin='round';
+  if(tipo==='luz'){g.beginPath();g.arc(0,-8,22,Math.PI*.85,Math.PI*2.15);g.lineTo(9,22);g.lineTo(-9,22);g.closePath();g.stroke();g.beginPath();g.moveTo(-8,32);g.lineTo(8,32);g.stroke();}
+  if(tipo==='trava'){rr(g,-24,-4,48,40,8);g.fill();g.beginPath();g.arc(0,-6,15,Math.PI,0);g.lineTo(15,-4);g.moveTo(-15,-6);g.lineTo(-15,-4);g.stroke();}
+  if(tipo==='sol'){g.beginPath();g.arc(0,0,14,0,7);g.fill();for(let i=0;i<8;i++){const a=i*Math.PI/4;g.beginPath();g.moveTo(Math.cos(a)*22,Math.sin(a)*22);g.lineTo(Math.cos(a)*31,Math.sin(a)*31);g.stroke();}}
+  if(tipo==='casa'){g.beginPath();g.moveTo(-34,0);g.lineTo(0,-30);g.lineTo(34,0);g.moveTo(-24,-8);g.lineTo(-24,30);g.lineTo(24,30);g.lineTo(24,-8);g.stroke();rr(g,-9,8,18,22,4);g.stroke();}
+  if(tipo==='cortina'){g.beginPath();g.moveTo(-30,-30);g.lineTo(30,-30);g.stroke();for(const s of[-1,1]){g.beginPath();g.moveTo(s*26,-26);g.quadraticCurveTo(s*8,4,s*22,32);g.lineTo(s*30,32);g.lineTo(s*30,-26);g.closePath();g.fill();}}
+  if(tipo==='som'){for(let i=-3;i<=3;i++){const a=[16,26,36,30,36,26,16][i+3];g.beginPath();g.moveTo(i*9,-a/2-6);g.lineTo(i*9,a/2+6);g.stroke();}}
+  g.restore();}
+const texHome=tela(1088,1088,(g,w,h)=>{
+  const bg=g.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#2f6f66');bg.addColorStop(.55,'#1f4f4b');bg.addColorStop(1,'#123432');
+  g.fillStyle=bg;g.fillRect(0,0,w,h);
+  for(let i=0;i<14;i++){g.fillStyle=`rgba(255,255,255,${.025+.02*(i%3)})`;g.beginPath();g.moveTo(-200+i*110,h);g.lineTo(200+i*90,0);g.lineTo(260+i*90,0);g.lineTo(-120+i*110,h);g.fill();}
+  const M=44,G=26,T=(w-2*M-2*G)/3;
+  const pos=(c,r)=>[M+c*(T+G),M+r*(T+G)];
+  const vidro=(x,y,ww,hh,on)=>{rr(g,x,y,ww,hh,58);g.fillStyle=on?'rgba(255,255,255,.9)':'rgba(255,255,255,.16)';g.fill();
+    g.strokeStyle='rgba(255,255,255,.28)';g.lineWidth=2;g.stroke();};
+  const rot=(x,y,a,b,on)=>{g.textAlign='center';g.fillStyle=on?'#1d1d1f':'#fff';g.font='600 34px '+FONTE;g.fillText(a,x,y);
+    g.fillStyle=on?'rgba(29,29,31,.55)':'rgba(255,255,255,.62)';g.font='400 30px '+FONTE;g.fillText(b,x,y+40);};
+  // clima ocupa 2 linhas na 1ª coluna
+  let [x,y]=pos(0,0);vidro(x,y,T,2*T+G,false);
+  g.fillStyle='#fff';g.textAlign='center';g.font='200 190px '+FONTE;g.fillText('23°',x+T/2,y+300);
+  g.font='600 34px '+FONTE;g.fillText('Climatização',x+T/2,y+430);g.fillStyle='rgba(255,255,255,.62)';g.font='400 30px '+FONTE;g.fillText('Sala',x+T/2,y+470);
+  g.strokeStyle='#fff';g.lineWidth=6;g.beginPath();g.moveTo(x+60,y+560);g.lineTo(x+80,y+580);g.lineTo(x+100,y+560);g.moveTo(x+T-100,y+580);g.lineTo(x+T-80,y+560);g.lineTo(x+T-60,y+580);g.stroke();
+  // relógio
+  [x,y]=pos(1,0);vidro(x,y,T,T,false);const cx=x+T/2,cy=y+T/2,R=T*.38;
+  g.strokeStyle='#fff';for(let i=0;i<12;i++){const a=i*Math.PI/6;g.lineWidth=i%3?4:7;g.beginPath();g.moveTo(cx+Math.sin(a)*R*.82,cy-Math.cos(a)*R*.82);g.lineTo(cx+Math.sin(a)*R,cy-Math.cos(a)*R);g.stroke();}
+  g.lineCap='round';g.lineWidth=9;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.sin(-1.05)*R*.55,cy-Math.cos(-1.05)*R*.55);g.stroke();
+  g.lineWidth=6;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.sin(1.05)*R*.85,cy-Math.cos(1.05)*R*.85);g.stroke();
+  g.fillStyle='#ff9f0a';g.beginPath();g.arc(cx,cy,9,0,7);g.fill();
+  // câmera da entrada
+  [x,y]=pos(2,0);rr(g,x,y,T,T,58);g.save();g.clip();const ce=g.createLinearGradient(x,y,x,y+T);ce.addColorStop(0,'#9fb5c4');ce.addColorStop(.6,'#6f7f6a');ce.addColorStop(1,'#4b5440');g.fillStyle=ce;g.fillRect(x,y,T,T);
+  g.fillStyle='#e9e2d4';g.fillRect(x+40,y+70,120,170);g.fillStyle='#3b2f2a';g.fillRect(x+70,y+120,60,120);g.fillStyle='#2f3a28';g.beginPath();g.arc(x+230,y+190,70,0,7);g.fill();
+  g.fillStyle='rgba(0,0,0,.45)';g.fillRect(x,y+T-62,T,62);g.fillStyle='#fff';g.font='600 28px '+FONTE;g.textAlign='left';g.fillText('Entrada',x+26,y+T-22);
+  g.fillStyle='#ff453a';g.beginPath();g.arc(x+T-34,y+T-32,8,0,7);g.fill();g.restore();
+  // linha 2
+  [x,y]=pos(1,1);vidro(x,y,T,T,true);icone(g,'luz',x+T/2,y+105,1.3,'#ff9f0a');rot(x+T/2,y+220,'Luzes','Entrada',true);
+  [x,y]=pos(2,1);vidro(x,y,T,T,false);icone(g,'sol',x+T/2,y+105,1.3,'#ffd60a');rot(x+T/2,y+220,'Bom dia','Cena',false);
+  // linha 3
+  [x,y]=pos(0,2);vidro(x,y,T,T,false);icone(g,'cortina',x+T/2,y+105,1.2,'#fff');rot(x+T/2,y+220,'Cortina','Sala',false);
+  [x,y]=pos(1,2);vidro(x,y,T,T,true);icone(g,'luz',x+T/2,y+105,1.3,'#ff9f0a');rot(x+T/2,y+220,'Pendente','Cozinha',true);
+  [x,y]=pos(2,2);vidro(x,y,T,T,false);icone(g,'trava',x+T/2,y+105,1.2,'#fff');rot(x+T/2,y+220,'Fechadura','Porta',false);
+});
+/* tela pequena do Aqara S100 */
+const texAqara=(tipo,txt,cor)=>tela(256,256,(g,w,h)=>{g.fillStyle='#0c0c0e';g.fillRect(0,0,w,h);
+  rr(g,64,40,128,128,30);g.fillStyle=cor;g.fill();icone(g,tipo,128,104,1.25,'#141414');
+  g.fillStyle='#fff';g.font='500 30px '+FONTE;g.textAlign='center';g.fillText(txt,128,214);});
+
+/* ---------- Geometria ---------- */
+function rrShape(w,h,r,x=0,y=0){const s=new THREE.Shape();
+  s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;}
+function arcShape(w,h,r){const s=new THREE.Shape(),k=.5523*r;   // canto circular verdadeiro
+  s.moveTo(r,0);s.lineTo(w-r,0);s.bezierCurveTo(w-r+k,0,w,r-k,w,r);s.lineTo(w,h-r);s.bezierCurveTo(w,h-r+k,w-r+k,h,w-r,h);
+  s.lineTo(r,h);s.bezierCurveTo(r-k,h,0,h-r+k,0,h-r);s.lineTo(0,r);s.bezierCurveTo(0,r-k,r-k,0,r,0);return s;}
+function bloco(w,h,r,esp,mats,bisel=.6){
+  const geo=new THREE.ExtrudeGeometry(arcShape(w,h,r),{depth:esp-2*bisel,bevelEnabled:bisel>0,bevelThickness:bisel,bevelSize:bisel,bevelSegments:3,curveSegments:24});
+  geo.translate(-w/2,-h/2,bisel);
+  // UV da face em 0..1
+  const uv=geo.attributes.uv,pp=geo.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(pp.getX(i)+w/2)/w,(pp.getY(i)+h/2)/h);
+  const m=new THREE.Mesh(geo,mats);m.castShadow=true;m.receiveShadow=true;return m;}
+
+/* materiais */
+const acrFace=new THREE.MeshPhysicalMaterial({color:0xffffff,map:texPainel,roughness:.16,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.55});
+const acrFaceLisa=()=>new THREE.MeshPhysicalMaterial({color:0xf8f8f6,roughness:.16,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.55});
+const acrBorda=new THREE.MeshPhysicalMaterial({color:0xf2f0ea,roughness:.25,clearcoat:.6,envMapIntensity:.5,emissive:0xffb46a,emissiveIntensity:0});
+const escuro=new THREE.MeshStandardMaterial({color:0x2a2a2c,roughness:.8});
+const alu=new THREE.MeshStandardMaterial({color:0xd9dbde,metalness:1,roughness:.32,envMapIntensity:1.1});
+const vidroPreto=new THREE.MeshPhysicalMaterial({color:0x050506,roughness:.05,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1});
+
+const expo=new THREE.Group(); scene.add(expo);
+
+// moldura de afastamento (com LED) e painel
+const mold=bloco(PW-80,PH-80,30,ZM,[escuro,escuro],0); mold.position.set(PCX,PCY,0); mold.castShadow=false; expo.add(mold);
+const painel=bloco(PW,PH,PR,6,[acrFace,acrBorda],.8); painel.position.set(PCX,PCY,ZM); expo.add(painel);
+
+// módulo da tela 460 x 460 sobre espaçador de 15 mm, com halo próprio sobre o painel
+const [mx,my]=P(485,600);
+const esp=bloco(240,240,10,15,[escuro,escuro],0); esp.position.set(mx,my,ZP); expo.add(esp);
+const haloMod=brilho(240,240,10,160,0xffb46a); haloMod.material.uniforms.s1.value=18; haloMod.material.uniforms.s2.value=70;
+haloMod.position.set(mx,my,ZP+.3); expo.add(haloMod);
+const bMod=new THREE.MeshPhysicalMaterial({color:0xf2f0ea,roughness:.25,clearcoat:.6,envMapIntensity:.5,emissive:0xffb46a,emissiveIntensity:0});
+const modulo=bloco(460,460,24,6,[acrFaceLisa(),bMod],.6); modulo.position.set(mx,my,ZP+15); expo.add(modulo);
+const ZMOD=ZP+21;
+
+// Apple HomeView (versão de parede): 145,5 x 145,5 x 9,8 mm; tela 7" quadrada
+const hv=new THREE.Group(); hv.position.set(mx,my,ZMOD); expo.add(hv);
+const corpo=bloco(145.5,145.5,24,9.8,[alu,alu],1.2); hv.add(corpo);
+const frente=new THREE.Mesh(new THREE.ShapeGeometry(arcShape(143,143,22.5),24),vidroPreto); frente.geometry.translate(-71.5,-71.5,0); frente.position.z=9.85; hv.add(frente);
+const geoTela=new THREE.ShapeGeometry(arcShape(125.7,125.7,15),24);geoTela.translate(-62.85,-62.85,0);
+{const uv=geoTela.attributes.uv,pp=geoTela.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,(pp.getX(i)+62.85)/125.7,(pp.getY(i)+62.85)/125.7);}
+const matTela=new THREE.MeshBasicMaterial({map:texHome,toneMapped:false});
+const telaHV=new THREE.Mesh(geoTela,matTela); telaHV.position.z=9.9; hv.add(telaHV);
+const lente=new THREE.Mesh(new THREE.CircleGeometry(1.4,20),new THREE.MeshStandardMaterial({color:0x1a2030,roughness:.1,metalness:.5}));
+lente.position.set(0,67.2,9.92); hv.add(lente);
+for(let i=-10;i<=10;i++){const f=new THREE.Mesh(new THREE.CircleGeometry(.45,8),escuro);f.rotation.x=Math.PI/2;f.position.set(i*3.2,-72.9,5);hv.add(f);}
+
+// ilhas de produto 230 x 210, acrílico branco 4 mm
+function ilha(cx,cy){const m=bloco(230,210,18,4,[acrFaceLisa(),acrBorda],.5);m.position.set(cx,cy,ZP);expo.add(m);return ZP+4;}
+const [lw,lh]=[76,121]; // placa 4x2 (estimada)
+function bticino(cx,cy,cor,tecla){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);expo.add(g);
+  const mp=new THREE.MeshPhysicalMaterial({color:cor,roughness:.38,clearcoat:.3,envMapIntensity:.6});
+  const mt=new THREE.MeshPhysicalMaterial({color:tecla,roughness:.3,clearcoat:.4,envMapIntensity:.6});
+  g.add(bloco(lw,lh,3.5,7,[mp,mp],.8));
+  const kw=(lw-10-1.2)/3;for(let i=0;i<3;i++){const k=bloco(kw,lh-10,1.5,1.6,[mt,mt],.3);k.position.set(-lw/2+5+kw/2+i*(kw+.6),0,7);g.add(k);}}
+function aqara(cx,cy,tipo,txt,cor){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);expo.add(g);
+  const mb=new THREE.MeshPhysicalMaterial({color:0xf4f4f2,roughness:.3,clearcoat:.5,envMapIntensity:.6});
+  g.add(bloco(72,118,5,9,[mb,mb],.8));
+  const t=new THREE.Mesh(new THREE.ShapeGeometry(arcShape(48,48,7),16),new THREE.MeshBasicMaterial({map:texAqara(tipo,txt,cor),toneMapped:false}));
+  {const uv=t.geometry.attributes.uv,pp=t.geometry.attributes.position;for(let i=0;i<uv.count;i++)uv.setXY(i,pp.getX(i)/48,pp.getY(i)/48);}
+  t.geometry.translate(-24,-24,0);t.position.set(0,28,9.05);g.add(t);
+  const lin=new THREE.Mesh(new THREE.PlaneGeometry(.5,46),new THREE.MeshBasicMaterial({color:0xcfcfcf}));lin.position.set(0,-28,9.05);g.add(lin);
+  const lin2=new THREE.Mesh(new THREE.PlaneGeometry(60,.5),new THREE.MeshBasicMaterial({color:0xdadada}));lin2.position.set(0,0,9.05);g.add(lin2);}
+const finos=[[0x2b2b2d,0x333336],[0xf6f6f4,0xffffff],[0xcbb89c,0xd6c5aa]];
+for(let i=0;i<3;i++){const [x,y]=P(100+115+i*270,910+105);bticino(x,y,...finos[i]);}
+{let [x,y]=P(235+115,1235+105);aqara(x,y,'luz','Luz','#ffd60a');[x,y]=P(235+115+270,1235+105);aqara(x,y,'cortina','Cortina','#ffd60a');}
+
+// logo HomeKit: acrílico espelhado 3 mm (dourado e prata)
+let logoMesh=null;
+carrega('logo-homekit.png').then(t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+  const w=240,h=240*t.image.height/t.image.width,[lx,ly]=P(485,110+h/2);
+  const sombra=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,color:0x000000,transparent:true,opacity:.22,depthWrite:false}));
+  sombra.position.set(lx+1.5,ly-3,ZP+.2);expo.add(sombra);
+  for(let k=0;k<6;k++){const borda=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,color:0x8a6a2a,alphaTest:.5,metalness:.6,roughness:.4}));
+    borda.position.set(lx,ly,ZP+.4+k*.45);expo.add(borda);}
+  logoMesh=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,alphaTest:.5,metalness:.35,roughness:.28,envMapIntensity:.8}));
+  logoMesh.position.set(lx,ly,ZP+3);expo.add(logoMesh);});
+
+/* ---------- Luz ---------- */
+const hemi=new THREE.HemisphereLight(0xffffff,0x8a8784,1.1); scene.add(hemi);
+const key=new THREE.DirectionalLight(0xfff6ea,1.35); key.position.set(PCX-700,PCY+2300,2600); key.target.position.set(PCX,PCY,0);
+scene.add(key,key.target); key.castShadow=true; key.shadow.mapSize.set(2048,2048);
+Object.assign(key.shadow.camera,{left:-1100,right:1100,top:1100,bottom:-1100,near:1000,far:6000}); key.shadow.bias=-.0004; key.shadow.radius=6;
+const fill=new THREE.DirectionalLight(0xe8eefc,.35); fill.position.set(PCX+900,PCY+300,2500); scene.add(fill);
+
+/* ---------- Câmera e vistas ---------- */
+const cam=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,10,20000);
+const ctl=new OrbitControls(cam,ren.domElement);
+Object.assign(ctl,{enableDamping:true,dampingFactor:.08,enablePan:false,minDistance:330,maxDistance:3600,
+  minPolarAngle:Math.PI*.36,maxPolarAngle:Math.PI*.6,minAzimuthAngle:-.95,maxAzimuthAngle:.32,rotateSpeed:.55});
+const fovFoto=()=>{const a=innerWidth/innerHeight,vf=2*Math.atan(724/1088),hf=2*Math.atan(543/1088);
+  return Math.min(vf,2*Math.atan(Math.tan(hf/2)/a))*180/Math.PI;};
+function vistaParede(){const fov=fovFoto(),a=innerWidth/innerHeight,tv=Math.tan(fov*Math.PI/360),th=tv*a,D=CAM0.z;
+  const xmin=0+D*th,xmax=FW-D*th,ymin=FBOT+D*tv,ymax=FTOP-D*tv;
+  const tx=xmin>xmax?FW/2:Math.min(xmax,Math.max(xmin,PCX)),ty=ymin>ymax?(FBOT+FTOP)/2:Math.min(ymax,Math.max(ymin,PCY));
+  return {p:CAM0.clone(),t:new THREE.Vector3(tx,ty,0),fov};}
+const retrato=()=>innerWidth/innerHeight<.8;
+const VIS={parede:vistaParede,
+  frente:()=>({p:new THREE.Vector3(PCX,PCY+60,retrato()?3050:2300),t:new THREE.Vector3(PCX,PCY,0),fov:44}),
+  lateral:()=>({p:new THREE.Vector3(PCX-1350,PCY+260,retrato()?2100:1500),t:new THREE.Vector3(PCX+60,PCY,30),fov:44}),
+  detalhe:()=>({p:new THREE.Vector3(mx-330,my+60,ZMOD+(retrato()?1500:1050)),t:new THREE.Vector3(mx,my-60,ZMOD),fov:40})};
+let vistaAtual='parede',tw=null;
+function aplica(v,anim){const d=VIS[v]();vistaAtual=v;marca(v);
+  if(!anim){cam.position.copy(d.p);ctl.target.copy(d.t);cam.fov=d.fov;cam.updateProjectionMatrix();ctl.update();return;}
+  tw={p0:cam.position.clone(),t0:ctl.target.clone(),f0:cam.fov,d,ini:performance.now(),dur:1300};}
+function marca(v){document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));}
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>aplica(b.dataset.v,true));
+const dica=document.getElementById('dica');
+ctl.addEventListener('start',()=>{tw=null;marca('');vistaAtual=null;dica.classList.add('off');});
+
+/* ---------- Dia/noite e LED ---------- */
+let noite=0,noiteA=0,led=1,ledA=1;
+const bN=document.getElementById('bNoite'),bL=document.getElementById('bLed');
+bN.onclick=()=>{noiteA=noiteA?0:1;bN.setAttribute('aria-pressed',!!noiteA);bN.textContent=noiteA?'Dia':'Noite';};
+bL.onclick=()=>{ledA=ledA?0:1;bL.setAttribute('aria-pressed',!!ledA);bL.textContent=ledA?'LED ligado':'LED desligado';};
+function luzes(){
+  U.brilho.value=1-.74*noite;
+  hemi.intensity=1.1-.85*noite; key.intensity=1.7-1.45*noite; fill.intensity=.35-.3*noite;
+  somParede.material.opacity=.34-.22*noite;
+  const L=led;
+  halo.material.uniforms.k.value=L*(.32+.9*noite);
+  haloMod.material.uniforms.k.value=L*(.22+.5*noite);
+  acrBorda.emissiveIntensity=L*(.35+.9*noite); bMod.emissiveIntensity=L*(.25+.7*noite);
+  matTela.color.setScalar(1-.25*noite);
+  ren.toneMappingExposure=1.12-.2*noite;
+}
+
+addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ren.setSize(innerWidth,innerHeight);
+  if(vistaAtual)aplica(vistaAtual,false);});
+const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
+let tAnt=performance.now(),n=0,pronto=false;
+Promise.all(espera).then(()=>{pronto=true;});
+aplica('parede',false);
+(function loop(){requestAnimationFrame(loop);
+  const agora=performance.now(),dt=Math.min(.1,(agora-tAnt)/1000);tAnt=agora;
+  noite+=(noiteA-noite)*(1-Math.exp(-dt*3.2)); if(Math.abs(noiteA-noite)<1e-3)noite=noiteA;
+  led+=(ledA-led)*(1-Math.exp(-dt*5)); if(Math.abs(ledA-led)<1e-3)led=ledA;
+  luzes();
+  if(tw){const k=ease(Math.min(1,(agora-tw.ini)/tw.dur));
+    cam.position.lerpVectors(tw.p0,tw.d.p,k);ctl.target.lerpVectors(tw.t0,tw.d.t,k);cam.fov=tw.f0+(tw.d.fov-tw.f0)*k;cam.updateProjectionMatrix();
+    if(k>=1)tw=null;}
+  ctl.update(); ren.render(scene,cam);
+  if(pronto&&++n===3){const c=document.getElementById('carr');c.classList.add('off');setTimeout(()=>c.remove(),700);document.body.dataset.pronto='1';}
+})();
+</script></body></html>
