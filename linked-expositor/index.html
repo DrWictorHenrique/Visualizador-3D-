@@ -29,6 +29,13 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
 #dica.off{opacity:0}
 #nota{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));font-size:10.5px;color:var(--tx2);z-index:3;pointer-events:none;
   text-align:right;line-height:1.4;text-shadow:0 1px 8px rgba(0,0,0,.6)}
+.rot{position:fixed;left:0;top:0;z-index:2;pointer-events:none;display:flex;align-items:center;gap:7px;opacity:0;white-space:nowrap}
+.rot i{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(20,20,22,.7);flex:none}
+.rot span{font-size:12px;font-weight:500;letter-spacing:.01em;color:#fff;background:rgba(20,20,22,.72);padding:5px 10px;border-radius:999px;
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.rot span b{font-weight:600}
+.rot.esq{flex-direction:row-reverse}
+@media (max-width:620px){.rot span{font-size:10.5px;padding:4px 8px}}
 #carr{position:fixed;inset:0;display:grid;place-items:center;font-size:13px;letter-spacing:.12em;color:var(--tx2);
   background:#1b1b1d;transition:opacity .6s;z-index:9}
 #carr.off{opacity:0;pointer-events:none}
@@ -39,12 +46,14 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
 <div id="cap"><h1>Expositor Apple Home</h1>
 <p>Painel 970 &times; 1600 mm &middot; acrílico branco &middot; LED branco quente</p></div>
 <div id="nota">Simulação sobre foto do local.<br>Cores e brilho aproximados.</div>
+<div id="rotulos"></div>
 <div id="hud">
   <div id="dica">Arraste para girar &middot; dois dedos para mover &middot; pince ou role para aproximar no ponto &middot; toque duplo para ir até ali</div>
   <div class="lin"><div class="seg" role="group" aria-label="Vistas">
     <button data-v="parede" aria-pressed="true">Parede</button><button data-v="frente">Frente</button>
     <button data-v="lateral">Lateral</button><button data-v="detalhe">Tela</button><button data-v="inter">Interruptores</button></div></div>
   <div class="lin">
+    <button id="bMat" aria-pressed="false">Ver materiais</button>
     <button id="bNoite" aria-pressed="false">Noite</button>
     <button id="bLed" aria-pressed="true">LED ligado</button>
   </div>
@@ -227,24 +236,30 @@ const alu=new THREE.MeshStandardMaterial({color:0xd9dbde,metalness:1,roughness:.
 const vidroPreto=new THREE.MeshPhysicalMaterial({color:0x050506,roughness:.05,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1});
 
 const expo=new THREE.Group(); scene.add(expo);
+const CAM=[]; // objetos que se afastam na vista de materiais: nível 0 parede ... 4 frente
+function ad(o,n){expo.add(o);CAM.push({o,z0:o.position.z,n});return o;}
+function anel(w,h,r,t,esp,mat){const s=arcShape(w,h,r),f=arcShape(w-2*t,h-2*t,Math.max(2,r-t));
+  const furo=new THREE.Path(f.getPoints(24).map(p=>new THREE.Vector2(p.x+t,p.y+t)));s.holes.push(furo);
+  const g=new THREE.ExtrudeGeometry(s,{depth:esp,bevelEnabled:false,curveSegments:24});g.translate(-w/2,-h/2,0);
+  const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;alvos.push(m);return m;}
 /* painel sobre moldura com LED; sombra de contato e halo na parede */
-const aoParede=campo(PW,PH,PR,260,{sombra:true,A:.42,s1:30,s2:110}); aoParede.position.set(PCX+10,PCY-30,.8); expo.add(aoParede);
-const halo=campo(PW-80,PH-80,30,420); halo.position.set(PCX,PCY,1.2); expo.add(halo);
-const mold=bloco(PW-80,PH-80,30,ZM,[escuro,escuro],0); mold.position.set(PCX,PCY,0); mold.castShadow=false; expo.add(mold);
-const painel=bloco(PW,PH,PR,6,[acrFace,acrBorda],.8); painel.position.set(PCX,PCY,ZM); expo.add(painel);
+const aoParede=campo(PW,PH,PR,260,{sombra:true,A:.42,s1:30,s2:110}); aoParede.position.set(PCX+10,PCY-30,.8); ad(aoParede,0);
+const halo=campo(PW-80,PH-80,30,420); halo.position.set(PCX,PCY,1.2); ad(halo,0);
+const matMold=bordaLed(); const mold=anel(PW-80,PH-80,30,6,ZM,matMold); mold.position.set(PCX,PCY,0); ad(mold,0);
+const painel=bloco(PW,PH,PR,6,[acrFace,acrBorda],.8); painel.position.set(PCX,PCY,ZM); ad(painel,1);
 
 /* módulo da tela 300 x 300 sobre espaçador, com sombra e halo próprios sobre o painel */
 const [mx,my]=P(485,600);
 const ESPM=180;
-const aoMod=campo(MOD,MOD,24,120,{sombra:true,A:.5,s1:14,s2:55}); aoMod.position.set(mx+5,my-16,ZP+.25); expo.add(aoMod);
-const haloMod=campo(ESPM,ESPM,10,170,{s1:16,s2:60}); haloMod.position.set(mx,my,ZP+.35); expo.add(haloMod);
-const espc=bloco(ESPM,ESPM,10,MOD_AF,[escuro,escuro],0); espc.position.set(mx,my,ZP); expo.add(espc);
-const modulo=bloco(MOD,MOD,24,6,[acrLisa(),bMod],.6); modulo.position.set(mx,my,ZP+MOD_AF); expo.add(modulo);
+const aoMod=campo(MOD,MOD,24,120,{sombra:true,A:.5,s1:14,s2:55}); aoMod.position.set(mx+5,my-16,ZP+.25); ad(aoMod,1);
+const haloMod=campo(ESPM,ESPM,10,170,{s1:16,s2:60}); haloMod.position.set(mx,my,ZP+.35); ad(haloMod,1);
+const espc=anel(ESPM,ESPM,10,6,MOD_AF,bordaLed()); espc.position.set(mx,my,ZP); ad(espc,2);
+const modulo=bloco(MOD,MOD,24,6,[acrLisa(),bMod],.6); modulo.position.set(mx,my,ZP+MOD_AF); ad(modulo,3);
 const ZMOD=ZP+MOD_AF+6;
 
 /* Apple HomeView (parede): 145,5 x 145,5 x 9,8 mm; tela 7" quadrada */
-const aoHV=campo(145.5,145.5,24,40,{sombra:true,A:.45,s1:5,s2:16}); aoHV.position.set(mx+2,my-5,ZMOD+.2); expo.add(aoHV);
-const hv=new THREE.Group(); hv.position.set(mx,my,ZMOD); expo.add(hv);
+const aoHV=campo(145.5,145.5,24,40,{sombra:true,A:.45,s1:5,s2:16}); aoHV.position.set(mx+2,my-5,ZMOD+.2); ad(aoHV,3);
+const hv=new THREE.Group(); hv.position.set(mx,my,ZMOD); ad(hv,4);
 hv.add(bloco(145.5,145.5,24,9.8,[alu,alu],1.2));
 const frente=placa(143,143,22.5,vidroPreto); frente.position.z=9.85; hv.add(frente);
 const matTela=new THREE.MeshBasicMaterial({map:texHome,toneMapped:false});
@@ -253,16 +268,17 @@ const lente=new THREE.Mesh(new THREE.CircleGeometry(1.4,20),new THREE.MeshStanda
 lente.position.set(0,67.2,9.92); hv.add(lente);
 
 /* ilhas de produto */
-function ilha(cx,cy){const s=campo(230,210,18,40,{sombra:true,A:.3,s1:4,s2:14});s.position.set(cx+1,cy-3,ZP+.2);expo.add(s);
-  const m=bloco(230,210,18,4,[acrLisa(),acrBordaIlha],.5);m.position.set(cx,cy,ZP);expo.add(m);return ZP+4;}
+function ilha(cx,cy){const s=campo(230,210,18,40,{sombra:true,A:.3,s1:4,s2:14});s.position.set(cx+1,cy-3,ZP+.2);ad(s,1);
+  const m=bloco(230,210,18,6,[acrLisa(),acrBordaIlha],.5);m.position.set(cx,cy,ZP);ad(m,2);if(!ilhaRef)ilhaRef=m;return ZP+6;}
+let ilhaRef=null;
 function sombraPeca(g,w,h){const s=campo(w,h,4,24,{sombra:true,A:.4,s1:3,s2:9});s.position.set(1,-2.5,.15);g.add(s);}
 const [lw,lh]=[76,121];
-function bticino(cx,cy,cor,tecla){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);expo.add(g);sombraPeca(g,lw,lh);
+function bticino(cx,cy,cor,tecla){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);ad(g,3);sombraPeca(g,lw,lh);
   const mp=new THREE.MeshPhysicalMaterial({color:cor,roughness:.38,clearcoat:.3,envMapIntensity:.6});
   const mt=new THREE.MeshPhysicalMaterial({color:tecla,roughness:.3,clearcoat:.4,envMapIntensity:.6});
   g.add(bloco(lw,lh,3.5,7,[mp,mp],.8));
   const kw=(lw-10-1.2)/3;for(let i=0;i<3;i++){const k=bloco(kw,lh-10,1.5,1.6,[mt,mt],.3);k.position.set(-lw/2+5+kw/2+i*(kw+.6),0,7);g.add(k);}}
-function aqara(cx,cy,tipo,txt,cor){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);expo.add(g);sombraPeca(g,72,118);
+function aqara(cx,cy,tipo,txt,cor){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);ad(g,3);sombraPeca(g,72,118);
   const mb=new THREE.MeshPhysicalMaterial({color:0xf4f4f2,roughness:.3,clearcoat:.5,envMapIntensity:.6});
   g.add(bloco(72,118,5,9,[mb,mb],.8));
   const t=placa(48,48,7,new THREE.MeshBasicMaterial({map:texAqara(tipo,txt,cor),toneMapped:false}));t.position.set(0,28,9.05);g.add(t);
@@ -276,21 +292,27 @@ for(let i=0;i<3;i++){const [x,y]=P(215+i*270,1015);bticino(x,y,...finos[i]);}
 const texLogo=carrega('logo-homekit.png',THREE.SRGBColorSpace);
 Promise.all(espera).then(()=>{const t=texLogo,w=240,h=240*t.image.height/t.image.width,[lx,ly]=P(485,110+h/2);
   const sombra=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,color:0x000000,transparent:true,opacity:.25,depthWrite:false}));
-  sombra.position.set(lx+1.5,ly-3.5,ZP+.2);expo.add(sombra);
+  sombra.position.set(lx+1.5,ly-3.5,ZP+.2);ad(sombra,1);
   for(let k=0;k<6;k++){const b=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,color:0x8a6a2a,alphaTest:.5,metalness:.6,roughness:.4}));
-    b.position.set(lx,ly,ZP+.4+k*.45);expo.add(b);}
+    b.position.set(lx,ly,ZP+.4+k*.45);ad(b,2);}
   const lg=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,alphaTest:.5,metalness:.35,roughness:.28,envMapIntensity:.8}));
-  lg.position.set(lx,ly,ZP+3);expo.add(lg);});
+  lg.position.set(lx,ly,ZP+3);ad(lg,2);});
 
 /* ---------- Parede lateral: TV e parede de interruptores com fundo próprio ---------- */
 const lado=new THREE.Group(); lado.position.set(CANTO,0,0); lado.rotation.y=-Math.PI/2; scene.add(lado); // local x = z do mundo
 // TV 65"
 // fundo sutil para os interruptores: acrílico cinza claro fosco, 6 mm, afastado 14 mm (sem LED)
-const fz0=I2(200,0)[0]-90, fz1=I2(1028,0)[0]+90, fy1=I2(0,625)[1]+90, fy0=I2(0,1205)[1]-90;
+const fz0=I2(200,0)[0]-90, fz1=I2(1028,0)[0]+90, fy1=I2(0,625)[1]+190, fy0=I2(0,1205)[1]-90;
 const fW=fz1-fz0,fH=fy1-fy0,fU=(fz0+fz1)/2,fV=(fy0+fy1)/2;
 const aoF=campo(fW,fH,30,120,{sombra:true,A:.35,s1:12,s2:55}); aoF.position.set(fU+4,fV-10,1); lado.add(aoF);
 const matFundo=new THREE.MeshPhysicalMaterial({color:0xb3b0aa,roughness:.62,clearcoat:.15,envMapIntensity:.35});
-const fundo=bloco(fW,fH,30,6,[matFundo,matFundo],.6); fundo.position.set(fU,fV,14); lado.add(fundo);
+const texFundo=tela(Math.round(fW*1.5),Math.round(fH*1.5),(g,w,h)=>{g.fillStyle='#b3b0aa';g.fillRect(0,0,w,h);
+  g.scale(1.5,1.5);g.save();g.translate(fW/2-4,70);g.scale(.42,.42);g.strokeStyle='#ffffff';g.fillStyle='#ffffff';
+  g.globalAlpha=1;g.strokeStyle='rgba(255,255,255,.95)';g.lineWidth=7;g.lineJoin='round';
+  g.beginPath();g.moveTo(-150,40);g.lineTo(-115,8);g.lineTo(-80,40);g.lineTo(-80,78);g.lineTo(-150,78);g.closePath();g.stroke();
+  g.textAlign='left';g.font='600 72px '+FONTE;g.fillText('Linked',-62,60);g.font='400 14.5px '+FONTE;g.fillText('AUTOMAÇÃO RESIDENCIAL',-60,80);g.restore();});
+const ladoFundo=matFundo.clone();matFundo.map=texFundo;matFundo.color.set(0xffffff);
+const fundo=bloco(fW,fH,30,6,[matFundo,ladoFundo],.6); fundo.position.set(fU,fV,14); lado.add(fundo);
 const tvW=1450,tvH=830,tvU=fz0-140-tvW/2,tvV=1150+tvH/2;
 const aoTV=campo(tvW,tvH,6,160,{sombra:true,A:.45,s1:18,s2:70}); aoTV.position.set(tvU+6,tvV-14,1); lado.add(aoTV);
 const tv=bloco(tvW,tvH,6,32,[vidroPreto,new THREE.MeshStandardMaterial({color:0x161618,roughness:.5})],1.5); tv.position.set(tvU,tvV,8); lado.add(tv);
@@ -362,6 +384,35 @@ ren.domElement.addEventListener('pointerup',e=>{if(!desce)return;const mov=Math.
   if(mov<8&&agora-desce.t<300){if(agora-ult.t<350&&Math.hypot(e.clientX-ult.x,e.clientY-ult.y)<30){irPara(e.clientX,e.clientY);ult.t=0;}
     else ult={t:agora,x:e.clientX,y:e.clientY};}desce=null;});
 
+/* ---------- Vista de materiais: camadas se afastam e cada uma ganha rótulo ---------- */
+const GAP=150;let mat=0,matA=0;
+function ancora(x,y,z,n,t,grupo){const o=new THREE.Object3D();o.position.set(x,y,z);if(grupo)grupo.add(o);else ad(o,n);
+  const d=document.createElement('div');d.className='rot';d.innerHTML='<i></i><span></span>';d.querySelector('span').innerHTML=t;
+  document.getElementById('rotulos').appendChild(d);return {o,d,lado:!!grupo,v:new THREE.Vector3()};}
+const ROT=[
+  ancora(PX0+40,PCY-40,ZM/2,0,'<b>Moldura</b> · tiras de acrílico branco 6 mm'),
+  ancora(PCX+180,PY0+40,ZM/2,0,'<b>Fita LED COB</b> · branco quente'),
+  ancora(PX0,PY1-430,ZP,1,'<b>Painel</b> · acrílico branco 6 mm'),
+  ancora(...P(330,1160),ZP,1,'<b>Textos e logo Linked</b> · adesivo DTF'),
+  ancora(...P(400,170),ZP+3,2,'<b>Logo HomeKit</b> · peça já produzida'),
+  ancora(mx-ESPM/2,my-40,ZP+MOD_AF/2,2,'<b>Espaçador</b> · acrílico branco 6 mm'),
+  ancora(...P(100,940),ZP+6,2,'<b>Bases</b> · acrílico branco 6 mm'),
+  ancora(mx-MOD/2,my+MOD/2-30,ZP+MOD_AF+6,3,'<b>Módulo da tela</b> · acrílico branco 6 mm'),
+  ancora(fz0+60,fy0+60,20,0,'<b>Fundo</b> · acrílico branco 6 mm + vinil cinza fosco',lado),
+  ancora(fU+70,fy1-85,20,0,'<b>Logo Linked</b> · adesivo DTF',lado)];
+const bM=document.getElementById('bMat');
+bM.onclick=()=>{matA=matA?0:1;bM.setAttribute('aria-pressed',!!matA);bM.textContent=matA?'Montar':'Ver materiais';
+  if(ctl.target.z<1800){marca('');voar(matA?new THREE.Vector3(PCX-(retrato()?2500:2050),PCY+250,retrato()?2300:1650):VIS.frente().p,
+    matA?new THREE.Vector3(PCX,PCY-60,330):VIS.frente().t,matA?44:VIS.frente().fov);}};
+function rotulos(){const op=Math.max(0,Math.min(1,(mat-.45)/.4));
+  ROT.forEach(r=>{r.v.setFromMatrixPosition(r.o.matrixWorld).project(cam);
+    const x=(r.v.x*.5+.5)*innerWidth,y=(-r.v.y*.5+.5)*innerHeight,wd=r.d.offsetWidth;let esq=x>innerWidth*.62;
+    if(!esq&&x+wd>innerWidth-6)esq=true; if(esq&&x-wd<6)esq=false;
+    r.d.classList.toggle('esq',esq);
+    r.d.style.transform='translate('+Math.max(4,Math.min(innerWidth-wd-4,esq?x-wd+4:x-4))+'px,'+(y-r.d.offsetHeight/2)+'px)';
+    const dentro=r.v.z<1&&Math.abs(r.v.x)<1.05&&Math.abs(r.v.y)<1.05;
+    r.d.style.opacity=dentro?op:0;});}
+
 /* ---------- Dia/noite e LED ---------- */
 let noite=0,noiteA=0,led=1,ledA=1;
 const bN=document.getElementById('bNoite'),bL=document.getElementById('bLed');
@@ -373,7 +424,7 @@ function luzes(){const L=led;
   somParede.material.opacity=.3-.2*noite;
   halo.material.uniforms.k.value=L*(.42+.95*noite);
   haloMod.material.uniforms.k.value=L*(.5+.7*noite);
-  acrBorda.emissiveIntensity=L*(.3+.8*noite); bMod.emissiveIntensity=L*(.45+.8*noite);
+  acrBorda.emissiveIntensity=L*(.3+.8*noite); matMold.emissiveIntensity=L*(.55+.9*noite); bMod.emissiveIntensity=L*(.45+.8*noite);
   matTela.color.setScalar(1-.25*noite);
   const f=1-.7*noite; matsInt.forEach(m=>m.color.setScalar(f)); cort.material.color.setScalar(1-.75*noite);
   ren.toneMappingExposure=1.12-.2*noite;}
@@ -388,10 +439,12 @@ aplica('parede',false);
   noite+=(noiteA-noite)*(1-Math.exp(-dt*3.2)); if(Math.abs(noiteA-noite)<1e-3)noite=noiteA;
   led+=(ledA-led)*(1-Math.exp(-dt*5)); if(Math.abs(ledA-led)<1e-3)led=ledA;
   luzes();
+  mat+=(matA-mat)*(1-Math.exp(-dt*3.5)); if(Math.abs(matA-mat)<1e-3)mat=matA;
+  CAM.forEach(c=>c.o.position.z=c.z0+c.n*GAP*mat);
   if(tw){const k=ease(Math.min(1,(agora-tw.ini)/tw.dur));
     cam.position.lerpVectors(tw.p0,tw.p,k);ctl.target.lerpVectors(tw.t0,tw.t,k);cam.fov=tw.f0+(tw.fov-tw.f0)*k;cam.updateProjectionMatrix();
     if(k>=1)tw=null;}
-  ctl.update(); if(!tw)limita(); ren.render(scene,cam);
+  ctl.update(); if(!tw)limita(); ren.render(scene,cam); rotulos();
   if(pronto&&++n===3){const c=document.getElementById('carr');c.classList.add('off');setTimeout(()=>c.remove(),700);document.body.dataset.pronto='1';}
 })();
 </script></body></html>
