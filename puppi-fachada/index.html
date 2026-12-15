@@ -229,7 +229,7 @@ function build(){
   R={paineis:[],spots:[],discos:[],fitas:[],lampInt:[],cotas:[],q:{}};
   const g=n=>{const x=new THREE.Group();raiz.add(x);R[n]=x;return x;};
   const gS=g('gS'),gA=g('gA'),gM=g('gM'),gN=g('gN'),gL=g('gL'),gG=g('gG'),gC=g('gC');
-  const xg1=F-0.9, xd=B+(xg1-B)*.72;
+  const xg1=F-0.9, xd=B+(xg1-B)*.53,TR=2.75;
 
   /* Entorno: calçada em petit-pavê, canteiros elevados com borda de flores, caminho em xadrez, rua com vagas */
   pl(gS,M.calcada,90,90,F/2,0,-L/2,-Math.PI/2);
@@ -263,8 +263,8 @@ function build(){
   {const p=new THREE.Mesh(GEO.cil,M.concreto);p.scale.set(.16,10,.16);p.position.set(-1.4,5,4.65);p.castShadow=true;gS.add(p);
    for(let i=0;i<5;i++){const b=new THREE.Mesh(GEO.cil,i%2?M.preto:M.amarelo);b.scale.set(.165,.25,.165);b.position.set(-1.4,.35+i*.25,4.65);gS.add(b);}
    bx(gS,M.concreto,1.6,.1,.1,-1.4,9.2,4.65);bx(gS,M.concreto,1.2,.1,.1,-1.4,8.4,4.65);}
-  {const p=new THREE.Mesh(GEO.cil,M.metal);p.scale.set(.03,2.3,.03);p.position.set(xd+3.2,1.15,4.75);gS.add(p);
-   const pl2=new THREE.Mesh(new THREE.CircleGeometry(.24,32),M.placaE);pl2.position.set(xd+3.2,2.15,4.79);gS.add(pl2);}
+  {const p=new THREE.Mesh(GEO.cil,M.metal);p.scale.set(.03,2.3,.03);p.position.set(F-1.5,1.15,4.75);gS.add(p);
+   const pl2=new THREE.Mesh(new THREE.CircleGeometry(.24,32),M.placaE);pl2.position.set(F-1.5,2.15,4.79);gS.add(pl2);}
 
   /* Loja: interior iluminado, vitrines, caixilhos com aranhas, portal preto, madeira, número e totem */
   bx(gS,M.interior,xg1-B-.04,A-.05,L-B-.04,(B+xg1)/2,.02+(A-.05)/2,-(B+L)/2,false).receiveShadow=false;
@@ -287,20 +287,20 @@ function build(){
   pl(gS,M.vidro,L-B,A-.25,B,.25+(A-.25)/2,-(B+L)/2,0,Math.PI/2);
   const aranha=(x,y,z,ry)=>{const gq=new THREE.Group();gq.position.set(x,y,z);gq.rotation.y=ry;gS.add(gq);
     [Math.PI/4,-Math.PI/4].forEach(r=>{const b=bx(gq,M.inox,.3,.025,.025,0,0,0,false);b.rotation.z=r;});};
-  const nv=Math.max(2,Math.ceil((xg1-B)/1.5));for(let k=0;k<=nv;k++){const x=B+k*(xg1-B)/nv;bx(gS,M.alu,.05,A-.25,.07,x,.25+(A-.25)/2,-B+.035);aranha(x,3.3,-B+.1,0);}
-  const nz=Math.max(2,Math.ceil((L-B)/1.5));for(let k=1;k<=nz;k++){const z=-B-k*(L-B)/nz;bx(gS,M.alu,.07,A-.25,.05,B+.035,.25+(A-.25)/2,z);aranha(B-.06,3.3,z,Math.PI/2);}
-  bx(gS,M.alu,xg1-B,.1,.08,(B+xg1)/2,3.3,-B+.04);bx(gS,M.alu,.08,.1,L-B,B+.04,3.3,-(B+L)/2);
+  const nv=Math.max(2,Math.ceil((xg1-B)/1.5));for(let k=0;k<=nv;k++){const x=B+k*(xg1-B)/nv;bx(gS,M.alu,.05,A-.25,.07,x,.25+(A-.25)/2,-B+.035);aranha(x,TR,-B+.1,0);}
+  const nz=Math.max(2,Math.ceil((L-B)/1.5));for(let k=1;k<=nz;k++){const z=-B-k*(L-B)/nz;bx(gS,M.alu,.07,A-.25,.05,B+.035,.25+(A-.25)/2,z);aranha(B-.06,TR,z,Math.PI/2);}
+  bx(gS,M.alu,xg1-B,.1,.08,(B+xg1)/2,TR,-B+.04);bx(gS,M.alu,.08,.1,L-B,B+.04,TR,-(B+L)/2);
   bx(gS,M.alu,xg1-B,.07,.06,(B+xg1)/2,A-.035,-B+.03,false);bx(gS,M.alu,.06,.07,L-B,B+.03,A-.035,-(B+L)/2,false);
-  bx(gS,M.pedra,xd-1.11-B,.25,.3,(B+xd-1.11)/2,.125,-B+.15);bx(gS,M.pedra,xg1-xd-1.11,.25,.3,(xd+1.11+xg1)/2,.125,-B+.15);
+  bx(gS,M.pedra,xd-1.33-B,.25,.3,(B+xd-1.33)/2,.125,-B+.15);bx(gS,M.pedra,xg1-xd-1.33,.25,.3,(xd+1.33+xg1)/2,.125,-B+.15);
   bx(gS,M.pedra,.3,.25,L-B,B+.15,.125,-(B+L)/2);
-  bx(gS,M.preto,.24,3.4,.34,xd-1.0,1.7,-B+.17);bx(gS,M.preto,.24,3.4,.34,xd+1.0,1.7,-B+.17);bx(gS,M.preto,2.24,.24,.34,xd,3.28,-B+.17);
+  bx(gS,M.preto,.24,TR+.12,.34,xd-1.2,(TR+.12)/2,-B+.17);bx(gS,M.preto,.24,TR+.12,.34,xd+1.2,(TR+.12)/2,-B+.17);bx(gS,M.preto,2.64,.24,.34,xd,TR,-B+.17);
   bx(gS,M.inox,.03,1.4,.03,xd+.28,1.2,-B+.06);bx(gS,M.inox,.03,1.4,.03,xd-.28,1.2,-B+.06);
-  if(M.numero)pl(gS,M.numero,.46,.2,xd-1.5,1.85,-B+.006);
+  if(M.numero)pl(gS,M.numero,.46,.2,xd-1.65,1.75,-B+.006);
   bx(gS,M.madeira,F-xg1+.01,A-.01,.35,(xg1+F)/2,A/2,-B+.05);
   bx(gS,M.vizinho,F-xg1,A,L-B-.3,(xg1+F)/2,A/2,-(B+L)/2-.15);
   bx(gS,M.vizinho,F,A,.2,F/2,A/2,-L-.1);
   /* Totem: haste única saindo da grama do canteiro direito */
-  if(M.totem){const t=new THREE.Group();t.position.set(F+.75,.11,1.05);t.rotation.y=-.12;gS.add(t);
+  if(M.totem){const t=new THREE.Group();t.position.set(xg1-.35,.11,.75);t.rotation.y=-Math.PI/2+.22;gS.add(t);
     bx(t,M.preto,.16,2.0,.16,0,1.0,0);
     bx(t,[M.preto,M.preto,M.preto,M.preto,M.totem,M.preto],1.75,2.75,.14,0,2.0+1.375,0);}
 
