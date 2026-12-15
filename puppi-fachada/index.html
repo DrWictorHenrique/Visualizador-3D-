@@ -445,9 +445,7 @@ addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProje
 
 /* Modo apresentação: sequência de tomadas com corte em fade, câmera em movimento lento e legenda */
 function cenas(){const {F,L,H,B,A}=P;return[
-  {txt:'Fachada Atual',st:{antes:true,dia:true,estr:false,halo:false,cotas:false},
-   a:[[-F*.5-2,2.4,F*.85+3],[F*.35,3.6,-L*.3]],b:[[-F*.3-1.5,2.8,F*.75+2.5],[F*.35,3.7,-L*.3]],d:6},
-  {txt:'Proposta · Testeira e Forro em ACM Grafite',st:{antes:false},
+  {txt:'Proposta · Testeira e Forro em ACM Grafite',st:{antes:false,dia:true,estr:false,halo:false,cotas:false},
    a:[[F*.15,2.2,F*.9+3],[F*.42,4.2,-1]],b:[[F*.8,2.4,F*.8+3],[F*.55,4.3,-1]],d:7},
   {txt:'Estrutura Metálica por Trás das Chapas',st:{estr:true},
    a:[[-2.6,A+1.4,3.0],[.6,A+H*.4,-.6]],b:[[-1.1,A+1.0,3.4],[1.3,A+H*.4,-.4]],d:6},
