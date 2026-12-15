@@ -75,7 +75,7 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
 <div id="hud">
   <div id="dica">Arraste para girar &middot; dois dedos para mover &middot; pince ou role para aproximar no ponto &middot; toque duplo para ir até ali</div>
   <div class="lin"><div class="seg" role="group" aria-label="Vistas">
-    <button data-v="parede" aria-pressed="true">Parede</button><button data-v="frente">Frente</button>
+    <button data-v="geral">Visão Geral</button><button data-v="parede" aria-pressed="true">Parede</button><button data-v="frente">Frente</button>
     <button data-v="lateral">Lateral</button><button data-v="inter">Interruptores</button><button data-v="quadro">Quadro</button></div></div>
   <div class="lin">
     <div id="cores" class="seg" role="group" aria-label="Acabamento"><button data-c="branco" aria-pressed="true">Branco</button><button data-c="cinza" aria-pressed="false">Cinza</button><button data-c="preto" aria-pressed="false">Preto</button><button data-c="aco" aria-pressed="false">Aço Escovado</button></div>
@@ -468,6 +468,8 @@ const VIS={parede:vistaParede,
   frente:()=>({p:new THREE.Vector3(PCX,PCY+40,retrato()?3300:2750),t:new THREE.Vector3(PCX,PCY-20,0),fov:44}),
   lateral:()=>({p:new THREE.Vector3(PCX-1350,PCY+260,retrato()?2100:1500),t:new THREE.Vector3(PCX+60,PCY,40),fov:44}),
   detalhe:()=>({p:new THREE.Vector3(mx-260,my+70,ZMOD+(retrato()?1150:780)),t:new THREE.Vector3(mx,my-20,ZMOD),fov:40}),
+  geral:()=>{const a=innerWidth/innerHeight,f=Math.min(75,2*Math.atan(Math.tan(38*Math.PI/180)/a)*180/Math.PI);
+    return {p:new THREE.Vector3(-380,1550,5300),t:new THREE.Vector3(1300,1250,1450),fov:f};},
   quadro:()=>({p:new THREE.Vector3(QCX+(retrato()?150:120),QCY+120,retrato()?2300:1650),t:new THREE.Vector3(QCX+(retrato()?0:60),QCY-20,0),fov:44}),
   inter:()=>({p:new THREE.Vector3(CANTO-(retrato()?2300:1650),1150,fU-60),t:new THREE.Vector3(CANTO,fV+40,fU),fov:46})};
 let tw=null;
@@ -524,7 +526,7 @@ bV.onclick=()=>{verA=verA?0:1;bV.setAttribute('aria-pressed',!!verA);bV.textCont
 /* apresentação: percorre o projeto sozinho; qualquer toque interrompe */
 const bT=document.getElementById('bTour'),tTxt=document.getElementById('tourTxt');let tourT=null;
 const ROTEIRO=[['parede','Expositor Apple Home na parede'],['frente','Painel 970 × 1600mm · LED Branco Quente'],['detalhe','Apple HomeView em Destaque'],
-  ['mat','Materiais e Fixação'],['montar',''],['verso','Verso · LED Oculto, Voltado para a Parede'],['desvirar',''],['inter','Parede de Interruptores'],['quadro','Tampa do Quadro de Automação'],['parede','Showroom Linked']];
+  ['mat','Materiais e Fixação'],['montar',''],['verso','Verso · LED Oculto, Voltado para a Parede'],['desvirar',''],['inter','Parede de Interruptores'],['quadro','Tampa do Quadro de Automação'],['geral','Showroom Linked']];
 function paraTour(){if(!tourT)return;clearTimeout(tourT);tourT=null;bT.setAttribute('aria-pressed','false');bT.innerHTML='&#9654; Apresentar';tTxt.classList.remove('on');}
 function passo(i){if(i>=ROTEIRO.length){paraTour();return;}const [v,t]=ROTEIRO[i];
   if(v==='mat'){if(!matA)bM.onclick();}else if(v==='montar'){if(matA)bM.onclick();}else if(v==='verso'){if(!verA)bV.onclick();}else if(v==='desvirar'){if(verA)bV.onclick();}else{if(matA)bM.onclick();if(verA)bV.onclick();aplica(v,true);}
