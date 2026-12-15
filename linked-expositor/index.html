@@ -39,6 +39,34 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
   font-size:15px;font-weight:500;letter-spacing:.02em;padding:9px 18px;border-radius:999px;background:rgba(22,22,24,.62);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transition:opacity .5s;white-space:nowrap}
 #tourTxt.on{opacity:1}
+#cotas{position:fixed;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;overflow:visible}
+#cotas line{stroke:rgba(255,255,255,.9);stroke-width:1.2}
+#cotas .sh{stroke:rgba(0,0,0,.35);stroke-width:3}
+#cotas text{font:600 11.5px -apple-system,BlinkMacSystemFont,"SF Pro Text",Helvetica,Arial,sans-serif;fill:#fff;letter-spacing:.04em}
+#cotas rect{fill:rgba(22,22,24,.72)}
+#bFim{position:fixed;left:14px;top:calc(14px + env(safe-area-inset-top));z-index:4;width:30px;height:30px;min-height:0;padding:0;border-radius:50%;
+  font-size:13px;line-height:28px;text-align:center;opacity:.35;background:rgba(28,28,30,.4)}
+#bFim:hover{opacity:.8}
+#fim{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(10,10,12,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  opacity:0;pointer-events:none;transition:opacity .5s;padding:16px}
+#fim.on{opacity:1;pointer-events:auto}
+#fim .card{position:relative;width:min(560px,100%);background:rgba(28,28,30,.86);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:30px 30px 24px;
+  transform:translateY(12px);transition:transform .5s}
+#fim.on .card{transform:none}
+#fim small{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--tx2)}
+#fim h2{font-size:24px;font-weight:600;margin:4px 0 18px;letter-spacing:.01em}
+#fim ul{list-style:none}
+#fim li{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;padding:12px 0;border-top:1px solid rgba(255,255,255,.09)}
+#fim li b{display:block;font-size:14.5px;font-weight:600}
+#fim li span{display:block;font-size:12px;color:var(--tx2);margin-top:3px;line-height:1.4}
+#fim em{font-style:normal;font-size:14.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#fim .soma{display:flex;justify-content:space-between;padding:14px 0 4px;border-top:1px solid rgba(255,255,255,.18);font-size:13px;color:var(--tx2)}
+#fim .total{display:flex;justify-content:space-between;align-items:baseline;padding-top:6px}
+#fim .total span{font-size:15px;font-weight:600}
+#fim .total strong{font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+#fim .eco{margin-top:10px;font-size:12.5px;color:#9fe0b0;text-align:right}
+#fimX{position:absolute;right:14px;top:14px;width:32px;height:32px;min-height:0;padding:0;border-radius:50%;font-size:18px;line-height:30px}
+@media (max-width:620px){#fim .card{padding:22px 18px 18px}#fim h2{font-size:20px}#fim .total strong{font-size:24px}#fim li b,#fim em{font-size:13px}}
 #leg{position:fixed;left:18px;top:50%;transform:translateY(-50%);z-index:3;background:rgba(22,22,24,.66);border:1px solid rgba(255,255,255,.14);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-radius:18px;padding:16px 18px 12px;width:270px;opacity:0;transition:opacity .45s;pointer-events:none}
 #leg h2{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--tx2);font-weight:600;margin-bottom:8px}
@@ -69,7 +97,21 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
 <div id="cap"><h1>Showroom Linked</h1>
 <p><span class="longo">Expositor Apple Home &middot; Parede de Interruptores &middot; Quadro de Automação</span><span class="curto">Apple Home &middot; Interruptores &middot; Quadro</span></p></div>
 <div id="tourTxt" aria-live="polite"></div>
+<button id="bFim" aria-label="Encerrar">&#10022;</button>
+<div id="fim" role="dialog" aria-modal="true" aria-labelledby="fimT"><div class="card">
+  <button id="fimX" aria-label="Fechar">&times;</button>
+  <small>Showroom Linked</small><h2 id="fimT">Proposta de Investimento</h2>
+  <ul>
+    <li><div><b>Expositor Apple Home</b><span>Painel 970 &times; 1600mm, módulo da tela, bases, LED oculto, fixação e instalação</span></div><em>R$ 4.300,00</em></li>
+    <li><div><b>Fundo da Parede de Interruptores</b><span>1010 &times; 860mm, acabamento à escolha, logo Linked e remontagem</span></div><em>R$ 1.250,00</em></li>
+    <li><div><b>Tampa do Quadro de Automação</b><span>400 &times; 800 &times; 60mm, encaixe macho e fêmea e ventilação</span></div><em>R$ 750,00</em></li>
+  </ul>
+  <div class="soma"><span>Valor das peças individuais</span><s>R$ 6.300,00</s></div>
+  <div class="total"><span>Projeto Completo</span><strong>R$ 5.300,00</strong></div>
+  <p class="eco">Economia de R$ 1.000,00 fechando o projeto completo</p>
+</div></div>
 <div id="nota">Simulação sobre foto do local.<br>Cores e brilho aproximados.</div>
+<svg id="cotas" aria-hidden="true"></svg>
 <div id="rotulos"></div>
 <div id="leg" aria-live="polite"><h2>Materiais</h2><ol></ol></div>
 <div id="hud">
@@ -377,7 +419,7 @@ const ladoFundo=matFundo.clone();matFundo.map=texFundo;matFundo.color.set(0xffff
 function corInter(k){acab.inter=k;desenhaFundo(k);const a=ACAB[k];matFundo.metalness=a.m;matFundo.roughness=k==='aco'?.34:(k==='preto'?.2:.5);
   matFundo.envMapIntensity=k==='aco'?1.2:.4;matFundo.needsUpdate=true;
   ladoFundo.color.setHex(k==='aco'?0xc4c7cb:a.cor);ladoFundo.metalness=a.m;ladoFundo.needsUpdate=true;
-  if(typeof ROTF!=='undefined'){ROTF.sub=ACAB[k].txt;legSig='';}marcaCor();}
+  if(typeof ROTF!=='undefined'){ROTF.sub=ACAB[k].txt+' · 1010 × 860mm';legSig='';}marcaCor();}
 desenhaFundo('cinza');
 Promise.all(espera).then(()=>{desenhaPainel();desenhaFundo(acab.inter);});
 const fundo=bloco(fW,fH,30,6,[matFundo,ladoFundo],.6); fundo.position.set(fU,fV,14); lado.add(fundo);
@@ -433,7 +475,7 @@ function aplicaAcab(mats,k){const a=ACAB[k];mats.forEach(m=>{m.color.setHex(a.co
   m.clearcoat=k==='aco'?.1:(m===qLado?.6:1);m.envMapIntensity=k==='aco'?1.2:.55;m.needsUpdate=true;});}
 const acab={quadro:'branco',inter:'cinza'};
 function corQuadro(k){acab.quadro=k;aplicaAcab([qFace,qLado],k);if(k==='branco')qLado.color.setHex(0xf2f0ea);
-  fendaM.color.setHex(k==='preto'?0x55555a:0x2a2a2c);ROTQ.sub=ACAB[k].txt;legSig='';marcaCor();}
+  fendaM.color.setHex(k==='preto'?0x55555a:0x2a2a2c);ROTQ.sub=ACAB[k].txt+' · 400 × 800 × 60mm';legSig='';marcaCor();}
 
 /* ---------- Luz ---------- */
 const hemi=new THREE.HemisphereLight(0xffffff,0x8a8784,1.1); scene.add(hemi);
@@ -501,25 +543,29 @@ function ancora(x,y,z,n,t,sub,grupo,vs=0){const o=new THREE.Object3D();o.positio
   const d=document.createElement('div');d.className='mk';document.getElementById('rotulos').appendChild(d);
   return {o,d,t,sub,vs,lado:!!grupo,v:new THREE.Vector3()};}
 const ROT=[
-  ancora(...P(400,170),ZP+3,2,'Logo HomeKit','Peça Já Produzida'),
-  ancora(PX0+30,PY1-430,ZP,1,'Painel','Acrílico Branco 6mm'),
+  ancora(...P(400,170),ZP+3,2,'Logo HomeKit','Peça Já Produzida · 240 × 178mm'),
+  ancora(PX0+30,PY1-430,ZP,1,'Painel','Acrílico Branco 6mm · 970 × 1600mm'),
   ancora(PCX+380,YB[0]-14,ZM-10,1,'Barra Francesa · Painel','Alumínio, Colada no Verso',null,2),
   ancora(...P(330,1160),ZP,1,'Textos e Logo Linked','Adesivo DTF'),
-  ancora(mx-MOD/2+20,my+MOD/2-20,ZP+MOD_AF+6,3,'Módulo da Tela','Acrílico Branco 6mm'),
-  ancora(mx-ESPM/2,my-40,ZP+MOD_AF/2,2,'Espaçador','Acrílico Branco 6mm'),
-  ancora(...P(115,1015),ZP+6,2,'Bases dos Produtos','Acrílico Branco 6mm'),
-  ancora(PX0+40,PCY-40,VAO+(ZM-VAO)/2,1,'Moldura','Tiras de Acrílico Branco 6mm',null,1),
+  ancora(mx-MOD/2+20,my+MOD/2-20,ZP+MOD_AF+6,3,'Módulo da Tela','Acrílico Branco 6mm · 300 × 300mm'),
+  ancora(mx-ESPM/2,my-40,ZP+MOD_AF/2,2,'Espaçador','Acrílico Branco 6mm · 180 × 180mm'),
+  ancora(...P(115,1015),ZP+6,2,'Bases dos Produtos','Acrílico Branco 6mm · 230 × 210mm · 5 Peças'),
+  ancora(PX0+40,PCY-40,VAO+(ZM-VAO)/2,1,'Moldura','Acrílico Branco 6mm · 890 × 1520 × 25mm',null,1),
   ancora(PCX+180,PY0+40+6+12,ZM-3,1,'Fita LED COB','Branco Quente, Oculta e Voltada para a Parede',null,1),
-  ancora(PCX-400,YB[0],10,0,'Barra Francesa','Alumínio, na Parede e no Painel'),
+  ancora(PCX-400,YB[0],10,0,'Barra Francesa','Alumínio · 800mm · 2 Peças'),
   ancora(PCX+110,PY0+200,28,0,'Fonte 24V e Tomada','Atrás do Painel'),
   ancora(-TQW/2+40,TQH/2-80,TQZ,0,'Tampa do Quadro · Fêmea','Acrílico Branco 6mm',tampaG),
-  ancora(QCX+BMW/2,QCY+BMH/2-120,34,0,'Base de Encaixe · Macho','Acrílico Branco 6mm, Fixada na Parede'),
+  ancora(QCX+BMW/2,QCY+BMH/2-120,34,0,'Base de Encaixe · Macho','Acrílico Branco 6mm · 367 × 767 × 34mm'),
   ancora(60,-TQH/2+10,TQZ/2,0,'Ventilação','Rasgos nas Laterais',tampaG),
   ancora(fz0+60,fy0+60,20,0,'Fundo dos Interruptores','Acrílico Cinza 6mm',lado),
   ancora(fU,fy1-85,20,0,'Logo Linked','Adesivo DTF',lado)];
 var ROTQ=ROT.find(r=>r.t.startsWith('Tampa do Quadro')),ROTF=ROT.find(r=>r.t.startsWith('Fundo'));
+ROTQ.sub+=' · 400 × 800 × 60mm';ROTF.sub+=' · 1010 × 860mm';
 const leg=document.getElementById('leg'),legOl=leg.querySelector('ol');let legSig='';
 const bM=document.getElementById('bMat');
+{const f=document.getElementById('fim');const abre=v=>{f.classList.toggle('on',v);if(v)paraTour();};
+ document.getElementById('bFim').onclick=()=>abre(true);document.getElementById('fimX').onclick=()=>abre(false);
+ f.onclick=e=>{if(e.target===f)abre(false);};addEventListener('keydown',e=>{if(e.key==='Escape')abre(false);});}
 let ver=0,verA=0;const bV=document.getElementById('bVer');
 bV.onclick=()=>{verA=verA?0:1;bV.setAttribute('aria-pressed',!!verA);bV.textContent=verA?'Ver frente':'Ver verso';marca('');
   voar(verA?new THREE.Vector3(PCX-700,PCY+200,retrato()?4300:3400):VIS.frente().p,verA?new THREE.Vector3(PCX,PCY,700):VIS.frente().t,44);};
@@ -537,7 +583,29 @@ bM.onclick=()=>{matA=matA?0:1;bM.setAttribute('aria-pressed',!!matA);bM.textCont
   if(ctl.target.x<QR+300){marca('');const v=VIS.quadro();voar(matA?new THREE.Vector3(QCX+(retrato()?60:450),QCY+250,retrato()?3900:2000):v.p,matA?new THREE.Vector3(QCX-(retrato()?215:300),QCY-30,180):v.t,v.fov);}
   if(ctl.target.z<1800&&ctl.target.x>200){marca('');voar(matA?new THREE.Vector3(PCX-(retrato()?2900:2300),PCY+(retrato()?330:150),retrato()?2300:1500):VIS.frente().p,
     matA?new THREE.Vector3(PCX,PCY+(retrato()?170:-60),420):VIS.frente().t,matA?44:VIS.frente().fov);}};
-function rotulos(){const op=Math.max(0,Math.min(1,(Math.max(mat,ver)-.45)/.4));
+const COT=[];
+function cota(a,b,txt,grupo,n){const pa=new THREE.Object3D(),pb=new THREE.Object3D();pa.position.set(...a);pb.position.set(...b);
+  if(grupo){grupo.add(pa);grupo.add(pb);}else{ad(pa,n);ad(pb,n);}
+  const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.innerHTML='<line class="sh"/><line/><line class="t1"/><line class="t2"/><rect rx="9"/><text text-anchor="middle" dominant-baseline="central"></text>';
+  g.querySelector('text').textContent=txt;document.getElementById('cotas').appendChild(g);
+  COT.push({pa,pb,g,va:new THREE.Vector3(),vb:new THREE.Vector3()});}
+cota([PX0,PY0-80,ZP],[PX0+PW,PY0-80,ZP],'970mm',null,1);
+cota([PX0+PW+80,PY0,ZP],[PX0+PW+80,PY1,ZP],'1600mm',null,1);
+cota([fz0,fy1+70,20],[fz1,fy1+70,20],'1010mm',lado);
+cota([fz1+70,fy0,20],[fz1+70,fy1,20],'860mm',lado);
+cota([-TQW/2,TQH/2+60,TQZ],[TQW/2,TQH/2+60,TQZ],'400mm',tampaG);
+cota([TQW/2+60,-TQH/2,TQZ],[TQW/2+60,TQH/2,TQZ],'800mm',tampaG);
+const px=v=>[(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight];
+function cotas(op){COT.forEach(c=>{c.va.setFromMatrixPosition(c.pa.matrixWorld).project(cam);c.vb.setFromMatrixPosition(c.pb.matrixWorld).project(cam);
+  const ok=op>0&&c.va.z<1&&c.vb.z<1&&Math.max(Math.abs(c.va.x),Math.abs(c.vb.x))<1.1&&Math.max(Math.abs(c.va.y),Math.abs(c.vb.y))<1.1;
+  c.g.style.opacity=ok?op:0;if(!ok)return;
+  const [x1,y1]=px(c.va),[x2,y2]=px(c.vb),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,nx=-dy/L*6,ny=dx/L*6;
+  const ls=c.g.querySelectorAll('line');[ls[0],ls[1]].forEach(l=>{l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);});
+  ls[2].setAttribute('x1',x1-nx);ls[2].setAttribute('y1',y1-ny);ls[2].setAttribute('x2',x1+nx);ls[2].setAttribute('y2',y1+ny);
+  ls[3].setAttribute('x1',x2-nx);ls[3].setAttribute('y1',y2-ny);ls[3].setAttribute('x2',x2+nx);ls[3].setAttribute('y2',y2+ny);
+  const t=c.g.querySelector('text'),r=c.g.querySelector('rect'),mx_=(x1+x2)/2,my_=(y1+y2)/2,w=t.textContent.length*7.4+16;
+  t.setAttribute('x',mx_);t.setAttribute('y',my_);r.setAttribute('x',mx_-w/2);r.setAttribute('y',my_-10);r.setAttribute('width',w);r.setAttribute('height',20);});}
+function rotulos(){cotas(Math.max(0,Math.min(1,(mat-.45)/.4)));const op=Math.max(0,Math.min(1,(Math.max(mat,ver)-.45)/.4));
   ROT.forEach(r=>{r.v.setFromMatrixPosition(r.o.matrixWorld).project(cam);
     r.x=(r.v.x*.5+.5)*innerWidth;r.y=(-r.v.y*.5+.5)*innerHeight;
     r.vis=r.v.z<1&&Math.abs(r.v.x)<.98&&Math.abs(r.v.y)<.98&&(r.lado?matA:1)&&(verA?r.vs>0:r.vs<2)&&(verA||matA);});
