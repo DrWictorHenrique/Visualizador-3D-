@@ -96,7 +96,7 @@ const TONS=[['Grafite claro','#5d6167'],['Grafite','#45484c'],['Grafite escuro',
 const E=0.075, G=0.012, MOD=1.25;
 const fmt=v=>v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 
-const ren=new THREE.WebGLRenderer({antialias:true});
+const ren=new THREE.WebGLRenderer({antialias:true,logarithmicDepthBuffer:true});
 ren.setPixelRatio(Math.min(devicePixelRatio,2));ren.setSize(innerWidth,innerHeight);
 ren.toneMapping=THREE.ACESFilmicToneMapping;ren.outputColorSpace=THREE.SRGBColorSpace;
 ren.shadowMap.enabled=true;ren.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -192,16 +192,16 @@ function build(){
 
   /* Entorno */
   const chao=pl(gS,M.calcada,90,90,F/2,0,-L/2,-Math.PI/2);
-  [[-5,xd-1.05],[xd+1.05,F+6]].forEach(([a,b])=>pl(gS,M.grama,b-a,2.8,(a+b)/2,.01,2.8,-Math.PI/2));
+  [[-5,xd-1.05],[xd+1.05,F+6]].forEach(([a,b])=>pl(gS,M.grama,b-a,2.8,(a+b)/2,.02,2.8,-Math.PI/2));
   bx(gS,M.guia,F+40,.14,.16,F/2,.07,4.3,false);
-  pl(gS,M.asfalto,F+60,9,F/2,.006,8.9,-Math.PI/2);
+  pl(gS,M.asfalto,F+60,9,F/2,.015,8.9,-Math.PI/2);
   bx(gS,M.vizinho,5.4,7.4,8.5,-4.3,3.7,-L-1.8);bx(gS,M.vizEsc,2.6,1.6,.05,-4.3,4.6,-L-1.8+4.27,false);bx(gS,M.vizEsc,2.6,1.6,.05,-4.3,1.6,-L-1.8+4.27,false);
   const ax=F+3.2,az=-L-1.5;bx(gS,M.tronco,.32,15,.32,ax,7.5,az);
   [[0,15.2,0,4.2],[1.6,13.8,.6,3.4],[-1.7,13.2,-.4,3.2],[.4,12.3,-1.5,3],[-.6,11.2,1.4,2.8],[1.2,10.4,-.6,2.4]].forEach(([dx,y,dz,r])=>{
     const m=new THREE.Mesh(new THREE.SphereGeometry(1,14,8),M.copa);m.scale.set(r,.45,r);m.position.set(ax+dx,y,az+dz);m.castShadow=true;gS.add(m);});
 
   /* Loja: interior, vidro, caixilhos, portal, madeira e totem */
-  bx(gS,M.interior,xg1-B,A-.03,L-B,(B+xg1)/2,(A-.03)/2,-(B+L)/2,false);
+  bx(gS,M.interior,xg1-B-.04,A-.05,L-B-.04,(B+xg1)/2,.02+(A-.05)/2,-(B+L)/2,false).receiveShadow=false;
   for(let i=0;i<6;i++){const x=B+.9+i*1.7;if(x>xg1-.5)break;bx(gS,M.expo[i%5],1.0,2.5,.06,x,1.25,-L+.35);}
   bx(gS,M.expo[3],2.2,.95,.7,B+2.6,.475,-(B+L)*.55);bx(gS,M.expo[1],1.6,.75,.9,B+5.2,.375,-(B+L)*.45);
   for(let x=B+.8;x<xg1-.3;x+=1.5)for(let z=-B-.8;z>-L+.3;z-=1.5){const c=new THREE.Mesh(new THREE.CircleGeometry(.07,16),M.lamp);c.rotation.x=Math.PI/2;c.position.set(x,A-.04,z);gS.add(c);}
@@ -215,8 +215,8 @@ function build(){
   bx(gS,M.pedra,.3,.25,L-B,B+.15,.125,-(B+L)/2);
   bx(gS,M.preto,.22,3.4,.32,xd-1.0,1.7,-B+.16);bx(gS,M.preto,.22,3.4,.32,xd+1.0,1.7,-B+.16);bx(gS,M.preto,2.22,.22,.32,xd,3.29,-B+.16);
   bx(gS,M.alu,.03,1.2,.03,xd+.25,1.2,-B+.05);
-  bx(gS,M.madeira,F-xg1,A,.35,(xg1+F)/2,A/2,-B+.05);
-  bx(gS,M.vizinho,F-xg1,A,L-B-.2,(xg1+F)/2,A/2,-(B+L)/2-.1);
+  bx(gS,M.madeira,F-xg1+.01,A-.01,.35,(xg1+F)/2,A/2,-B+.05);
+  bx(gS,M.vizinho,F-xg1,A,L-B-.3,(xg1+F)/2,A/2,-(B+L)/2-.15);
   bx(gS,M.vizinho,F,A,.2,F/2,A/2,-L-.1);
   if(M.totem){const t=new THREE.Group();t.position.set(F+1.2,0,.9);t.rotation.y=-.45;gS.add(t);
     bx(t,[M.preto,M.preto,M.preto,M.preto,M.totem,M.preto],1.45,3.3,.12,0,2.45,0);bx(t,M.preto,.08,.85,.08,-.5,.42,0);bx(t,M.preto,.08,.85,.08,.5,.42,0);}
@@ -313,7 +313,7 @@ function aplica(){
   document.querySelectorAll('#tons button').forEach((b,i)=>b.setAttribute('aria-pressed',i===S.tom));
 }
 
-const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.1,400);
+const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.15,300);
 const ctl=new OrbitControls(cam,ren.domElement);
 Object.assign(ctl,{enableDamping:true,dampingFactor:.08,minDistance:1.2,maxDistance:45,screenSpacePanning:true});
 function vistas(){const {F,L,H,B,A}=P;return{
