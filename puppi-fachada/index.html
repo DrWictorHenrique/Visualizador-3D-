@@ -284,7 +284,7 @@ function build(){
   bx(gS,M.balcao,2.4,.95,.7,B+2.7,.475,-(B+L)*.55);bx(gS,M.expo[0],1.6,.8,.9,B+5.3,.4,-(B+L)*.47);
   bx(gS,M.balcao,.9,.5,.9,B+1.6,.25,-B-2.4);
   for(let x=B+.8;x<xg1-.3;x+=1.5)for(let z=-B-.8;z>-L+.3;z-=1.5){const c=new THREE.Mesh(GEO.disco,M.lamp);c.rotation.x=Math.PI/2;c.position.set(x,A-.04,z);gS.add(c);}
-  [.25,.55,.85].forEach(k=>{const l=new THREE.PointLight(0xffd9a8,0,11,2);l.position.set(B+(xg1-B)*k,A-.7,-B-1.1);gS.add(l);R.lampInt.push(l);});
+  [.25,.55,.85].forEach(k=>{const l=new THREE.PointLight(0xffd9a8,0,11,2);l.position.set(B+(xg1-B)*k,A-1.0,-(B+L)/2);gS.add(l);R.lampInt.push(l);});
   {const tx=B+.95,tz=-B-.85,tr=new THREE.Mesh(GEO.cil,M.tronco);tr.scale.set(.05,2.3,.05);tr.position.set(tx,1.15,tz);gS.add(tr);
    const n=260,fl=new THREE.InstancedMesh(GEO.esf,M.florBranca,n);
    for(let i=0;i<n;i++){const u=Math.random()*Math.PI*2,v=Math.acos(2*Math.random()-1),r=Math.cbrt(Math.random()),s=.05+Math.random()*.06;
@@ -374,8 +374,8 @@ function aplica(){
   const d=S.dia,an=S.antes;
   scene.background=d?CEU_DIA:CEU_NOITE;scene.environment=d?envDia:envNoite;
   sol.intensity=d?2.9:0;hemi.intensity=d?.35:.03;lua.intensity=d?0:.25;ren.toneMappingExposure=d?1:1.05;bloom.enabled=!d;
-  M.vidro.opacity=d?.24:.1;M.interior.emissiveIntensity=d?.12:.42;
-  M.lamp.color.setRGB(1,.95,.86).multiplyScalar(d?1.2:4);R.lampInt.forEach(l=>l.intensity=d?5:16);M.arco.color.setRGB(1,.86,.66).multiplyScalar(d?1:1.8);
+  M.vidro.opacity=d?.24:.16;M.interior.emissiveIntensity=d?.1:.1;
+  M.lamp.color.setRGB(1,.95,.86).multiplyScalar(d?1.2:1.6);R.lampInt.forEach(l=>l.intensity=d?4:4.5);M.arco.color.setRGB(1,.86,.66).multiplyScalar(d?1:1.1);
   M.acm.color.set(TONS[S.tom][1]);
   R.gA.visible=!an;R.gM.visible=!an&&S.estr;R.coreA.visible=an;R.coreD.visible=!an;R.gN.visible=an;
   R.paineis.forEach(p=>{p.material=S.estr?M.fantasma:M.acm;p.castShadow=!S.estr;});
@@ -394,7 +394,7 @@ function aplica(){
 const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.15,300);
 const comp=new EffectComposer(ren,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}));
 comp.addPass(new RenderPass(scene,cam));
-const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.55,.45,1.0);comp.addPass(bloom);comp.addPass(new OutputPass());
+const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.35,.4,1.35);comp.addPass(bloom);comp.addPass(new OutputPass());
 comp.setPixelRatio(Math.min(devicePixelRatio,2));comp.setSize(innerWidth,innerHeight);
 const ctl=new OrbitControls(cam,ren.domElement);
 Object.assign(ctl,{enableDamping:true,dampingFactor:.08,minDistance:2,maxDistance:40,screenSpacePanning:true,rotateSpeed:matchMedia('(pointer:coarse)').matches?.75:1});
