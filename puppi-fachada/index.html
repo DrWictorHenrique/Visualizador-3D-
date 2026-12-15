@@ -314,16 +314,31 @@ function aplica(){
 
 const cam=new THREE.PerspectiveCamera(40,innerWidth/innerHeight,.15,300);
 const ctl=new OrbitControls(cam,ren.domElement);
-Object.assign(ctl,{enableDamping:true,dampingFactor:.08,minDistance:1.2,maxDistance:45,screenSpacePanning:true});
+Object.assign(ctl,{enableDamping:true,dampingFactor:.08,minDistance:2,maxDistance:40,screenSpacePanning:true,rotateSpeed:matchMedia('(pointer:coarse)').matches?.75:1});
+/* Zoom da roda do mouse/trackpad: proporcional ao giro e suavizado, no lugar do salto fixo por evento */
+let zAlvo=null;
+document.getElementById('app').addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();tw=null;
+  let dy=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?400:1);dy=Math.max(-100,Math.min(100,dy));
+  zAlvo=THREE.MathUtils.clamp((zAlvo??cam.position.distanceTo(ctl.target))*Math.exp(dy*.0012),ctl.minDistance,ctl.maxDistance);
+  document.getElementById('dica').classList.add('off');},{capture:true,passive:false});
+/* Ao chegar no chão, continuar arrastando para cima levanta o ponto de mira: a vista inclina para o forro em vez de travar */
+const toques=new Map();
+const appEl=document.getElementById('app');
+appEl.addEventListener('pointerdown',e=>toques.set(e.pointerId,e.clientY),{capture:true});
+addEventListener('pointerup',e=>toques.delete(e.pointerId));addEventListener('pointercancel',e=>toques.delete(e.pointerId));
+appEl.addEventListener('pointermove',e=>{if(!toques.has(e.pointerId))return;const y0=toques.get(e.pointerId);toques.set(e.pointerId,e.clientY);
+  if(toques.size!==1||(e.pointerType==='mouse'&&e.buttons!==1))return;const dy=e.clientY-y0;
+  const ph=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)).phi;
+  if(dy<0&&ph>ctl.maxPolarAngle-.02){const top=P.A+P.H*.6;ctl.target.y=Math.min(top,ctl.target.y-dy*.012);}},{capture:true});
 function vistas(){const {F,L,H,B,A}=P;return{
   rua:[[F*.5,2.0,F*1.2+3],[F*.5,3.7,-1]],
   esquina:[[-F*.5-1.5,3.0,F*.72+3],[F*.32,3.9,-L*.3]],
   lateral:[[-L*1.3-4,2.6,-L*.45],[0,3.9,-L*.45]],
   forro:[[F*.28,1.6,3.4],[F*.42,A,-B*.6]],
   canto:[[-2.3,A+1.2,2.5],[.35,A+H*.4,-.35]]};}
-let tw=null;
+let tw=null,tAnt=performance.now();
 function marca(n){document.querySelectorAll('[data-g="vista"] button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===n));}
-function vai(n){const v=vistas()[n];tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...v[0]),t1:new THREE.Vector3(...v[1]),s:performance.now(),d:1100};marca(n);}
+function vai(n){zAlvo=null;const v=vistas()[n];tw={p0:cam.position.clone(),t0:ctl.target.clone(),p1:new THREE.Vector3(...v[0]),t1:new THREE.Vector3(...v[1]),s:performance.now(),d:1100};marca(n);}
 {const v=vistas().esquina;cam.position.set(...v[0]);ctl.target.set(...v[1]);ctl.update();}
 
 /* Controles */
@@ -355,7 +370,13 @@ const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;
 const v3=new THREE.Vector3();let n=0;
 (function loop(){requestAnimationFrame(loop);
   if(tw){const k=ease(Math.min(1,(performance.now()-tw.s)/tw.d));cam.position.lerpVectors(tw.p0,tw.p1,k);ctl.target.lerpVectors(tw.t0,tw.t1,k);if(k>=1)tw=null;}
-  ctl.update();if(cam.position.y<.3)cam.position.y=.3;
+  const agora=performance.now(),dt=Math.min(.1,(agora-tAnt)/1000);tAnt=agora;
+  if(zAlvo!==null){const off=cam.position.clone().sub(ctl.target),d=off.length(),nd=d+(zAlvo-d)*(1-Math.exp(-dt*9));
+    off.setLength(nd);cam.position.copy(ctl.target).add(off);if(Math.abs(nd-zAlvo)<.003)zAlvo=null;}
+  /* Limite suave do chão: o ângulo máximo acompanha a distância, então a câmera para rente ao piso olhando para cima, sem tranco */
+  {const r=cam.position.distanceTo(ctl.target),ty=Math.max(ctl.target.y,.5);ctl.maxPolarAngle=Math.acos(THREE.MathUtils.clamp((.35-ty)/r,-1,1));}
+  if(ctl.target.y<.5)ctl.target.y=.5;
+  ctl.update();
   ren.render(scene,cam);
   R.cotas.forEach(c=>{v3.copy(c.p).project(cam);c.el.style.opacity=S.cotas&&v3.z<1?1:0;
     c.el.style.transform=`translate(${(v3.x*.5+.5)*innerWidth-c.el.offsetWidth/2}px,${(-v3.y*.5+.5)*innerHeight-c.el.offsetHeight/2}px)`;});
