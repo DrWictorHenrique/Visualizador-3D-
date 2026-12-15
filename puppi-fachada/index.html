@@ -260,7 +260,7 @@ function build(){
 
   /* Letreiro: frente e lateral */
   if(M.letra){const Hl=Math.min(1.0,H*.7),Wl=Hl*LOGO.cw/LOGO.ch,Wp=Wl*LOGO.w/LOGO.cw,Hp=Hl*LOGO.h/LOGO.ch;
-    [[F*.4,A+H/2,0,0],[0,A+H/2,-L*.42,-Math.PI/2]].forEach(([x,y,z,ry])=>{const lg=new THREE.Group();lg.position.set(x,y,z);lg.rotation.y=ry;gG.add(lg);
+    [[.55+Wl/2,A+H/2,0,0],[0,A+H/2,-(.4+Wl/2),-Math.PI/2]].forEach(([x,y,z,ry])=>{const lg=new THREE.Group();lg.position.set(x,y,z);lg.rotation.y=ry;gG.add(lg);
       const h=new THREE.Mesh(new THREE.PlaneGeometry(Wp,Hp),M.halo);h.position.z=.006;lg.add(h);
       for(let k=0;k<9;k++){const m=new THREE.Mesh(new THREE.PlaneGeometry(Wp,Hp),k===8?M.letra:M.letraLado);m.position.z=.008+k*.0036;m.castShadow=k===7;lg.add(m);}});}
 
