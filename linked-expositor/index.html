@@ -540,7 +540,7 @@ const texQ=carrega('quadro.jpg',THREE.SRGBColorSpace),texQa=carrega('quadro-alfa
 const fotoQ=plano(QFW,QFH,new THREE.MeshBasicMaterial({map:texQ,alphaMap:texQa,transparent:true,toneMapped:false,depthWrite:false}));
 fotoQ.position.set(QL+QFW/2,QT-QFH/2,4);scene.add(fotoQ);matsInt.push(fotoQ.material);
 const TQW=400,TQH=550,TQZ=60,QOY=129.5;   // tampa cobre só as canaletas e módulos (não o hub redondo)
-const JAN={x:41.5,y:98,w:193,h:132},RASGO={x:44,y:98.5,w:172,h:32};  // janela do controlador e disjuntor; rasgo único sobre os botões e a alavanca do disjuntor (relativos ao centro da tampa)
+const JAN={x:50.5,y:93,w:159,h:56},RASGO={x:52,y:90,w:140,h:26};  // janela do controlador e disjuntor; rasgo único sobre os botões e a alavanca do disjuntor (relativos ao centro da tampa)
 const BMW=TQW-20-12-1,BMH=TQH-20-12-1;
 const aoQ=campo(TQW,TQH,24,140,{sombra:true,A:.4,s1:14,s2:60}); aoQ.position.set(QCX+5,QCY+QOY-14,5); ad(aoQ,0);
 const baseM=anel(BMW,BMH,8,6,34,acrBordaIlha); baseM.position.set(QCX,QCY+QOY,0); ad(baseM,0);
@@ -694,7 +694,7 @@ const ROT=[
   ancora(PCX-400,YB[0],10,0,'Barra Francesa','Alumínio · 800mm · 2 Peças'),
   ancora(PCX+110,PY0+200,28,0,'Fonte 24V e Tomada','Atrás do Painel'),
   ancora(-TQW/2+40,TQH/2-80,TQZ,0,'Tampa do Quadro · Fêmea','',tampaG),
-  ancora(RASGO.x+RASGO.w/2+8,RASGO.y,TQZ,0,'Rasgo de Acesso · 172 × 32mm','Botões do Controlador e Disjuntor sem Tirar a Tampa',tampaG),
+  ancora(RASGO.x+RASGO.w/2+8,RASGO.y,TQZ,0,'Rasgo de Acesso · 140 × 26mm','Botões do Controlador e Disjuntor sem Tirar a Tampa',tampaG),
   ancora(QCX+BMW/2,QCY+QOY+BMH/2-120,34,0,'Base de Encaixe · Macho','Acrílico Branco 6mm · 367 × 517 × 34mm',qG),
   ancora(60,-TQH/2+10,TQZ/2,0,'Ventilação','Rasgos nas Laterais',tampaG),
   ancora(fz0+60,fy0+60,20,0,'Fundo dos Interruptores','Acrílico Cinza 6mm',lado),
