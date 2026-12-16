@@ -122,7 +122,7 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
   <div class="lin">
     <div id="cores" class="seg" role="group" aria-label="Acabamento"><button data-c="branco" aria-pressed="true">Branco</button><button data-c="cinza" aria-pressed="false">Cinza</button><button data-c="preto" aria-pressed="false">Preto</button><button data-c="aco" aria-pressed="false">Aço Escovado</button></div>
     <button id="bTour" aria-pressed="false">&#9654; Apresentar</button>
-    <div id="linhas" class="seg" role="group" aria-label="Linhas de interruptores"><button data-n="3" aria-pressed="true">3 Linhas</button><button data-n="4" aria-pressed="false">4 Linhas</button></div>
+    <div id="linhas" class="seg" role="group" aria-label="Linhas de interruptores"><button data-n="32" aria-pressed="true">3 · 2</button><button data-n="33" aria-pressed="false">3 · 3</button><button data-n="332" aria-pressed="false">3 · 3 · 2</button><button data-n="333" aria-pressed="false">3 · 3 · 3</button></div>
     <button id="bVer" aria-pressed="false">Ver verso</button>
     <button id="bMat" aria-pressed="false">Ver materiais</button>
     <button id="bNoite" aria-pressed="false">Noite</button>
@@ -241,12 +241,13 @@ function logoLk(g,cor,x,y,h){if(!LOGO_LK.complete||!LOGO_LK.naturalWidth)return;
 const K2=2.5;
 const cvP=document.createElement('canvas');cvP.width=PW*K2;cvP.height=PH*K2;
 const texPainel=new THREE.CanvasTexture(cvP);texPainel.colorSpace=THREE.SRGBColorSpace;texPainel.anisotropy=ANISO;
-let NLIN=3;var ROTOK=false;
-const LAY={3:{rows:[1060,1330],lab:[1178,1448]},4:{rows:[965,1185,1405],lab:[1078,1298,null]}};
-function desenhaPainel(){const g=cvP.getContext('2d'),L=LAY[NLIN];g.setTransform(1,0,0,1,0,0);
+let NLIN='32';var ROTOK=false;
+const LAY={2:{rows:[1060,1330],lab:[1178,1448]},3:{rows:[965,1185,1405],lab:[1078,1298,1518]}};
+const ROTULOS=['Legrand Living Now','Lutron Caséta  ·  Aqara','Legrand Living Now'];
+function desenhaPainel(){const g=cvP.getContext('2d'),L=LAY[NLIN.length];g.setTransform(1,0,0,1,0,0);
   g.fillStyle='#f6f6f4';g.fillRect(0,0,cvP.width,cvP.height);
   g.scale(K2,K2);g.textAlign='center';g.fillStyle='#46464b';g.font='400 22px '+FONTE;
-  g.fillText('Legrand Living Now',PW/2,L.lab[0]);g.fillText('Lutron Caséta  ·  Aqara',PW/2,L.lab[1]);
+  L.lab.forEach((y,i)=>g.fillText(ROTULOS[i],PW/2,y));
   texPainel.needsUpdate=true;}
 desenhaPainel();
 
@@ -384,10 +385,21 @@ const texVazia=tela(496,320,(g,w,h)=>{g.setLineDash([14,10]);g.lineWidth=4;g.str
   g.fillStyle='rgba(60,60,66,.45)';g.font='500 30px '+FONTE;g.textAlign='center';g.fillText('Espaço Reservado',w/2,h/2+10);});
 const mPlaca=c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.36,clearcoat:.35,envMapIntensity:.6});
 /* Legrand Living Now 4x2 deitado, 3 teclas */
-function livingNow(cx,cy,cor,tecla){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);addL(g,3);sombraPeca(g,124,80);
+function livingNow(cx,cy,cor,tecla,nk=3){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);addL(g,3);sombraPeca(g,124,80);
   g.add(bloco(124,80,3,6,[mPlaca(cor),mPlaca(cor)],.7));
-  const kw=(124-14-1.6)/3;for(let i=0;i<3;i++){const k=bloco(kw,80-12,1.5,1.8,[mPlaca(tecla),mPlaca(tecla)],.3);k.position.set(-62+7+kw/2+i*(kw+.8),0,6);g.add(k);
-    const led=new THREE.Mesh(new THREE.PlaneGeometry(.8,12),new THREE.MeshBasicMaterial({color:cor===0x3b3b3e?0x8a8a90:0xb8b8b8}));led.position.set(-62+7+kw-4+i*(kw+.8),0,7.85);g.add(led);}}
+  const nc=nk===4?2:nk,nl=nk===4?2:1,kw=(124-14-.8*(nc-1))/nc,kh=(80-12-.8*(nl-1))/nl;
+  for(let i=0;i<nc;i++)for(let j=0;j<nl;j++){const k=bloco(kw,kh,1.5,1.8,[mPlaca(tecla),mPlaca(tecla)],.3);const kx=-62+7+kw/2+i*(kw+.8),ky=(nl-1)*(kh+.8)/2-j*(kh+.8);k.position.set(kx,ky,6);g.add(k);
+    const led=new THREE.Mesh(new THREE.PlaneGeometry(.8,Math.min(12,kh*.4)),new THREE.MeshBasicMaterial({color:cor===0x3b3b3e?0x8a8a90:0xb8b8b8}));led.position.set(kx+kw/2-4,ky,7.85);g.add(led);}}
+/* Aqara 4x2 de 2 teclas (sem tela) */
+function aqaraDuo(cx,cy){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);addL(g,3);sombraPeca(g,72,118);
+  const mb=mPlaca(0xf4f4f2);g.add(bloco(72,118,4,7,[mb,mb],.7));
+  for(const y of[27,-27]){const k=bloco(58,50,1.5,3,[mb,mb],.3);k.position.set(0,y,6);g.add(k);
+    const d=new THREE.Mesh(new THREE.CircleGeometry(.9,12),new THREE.MeshBasicMaterial({color:0xb5b5b5}));d.position.set(0,y-18,7.6);g.add(d);}}
+/* encaixe removível: cunha 45° no painel + 2 ímãs de neodímio; a base encaixa de cima para baixo e só sai levantando */
+const mCunha=new THREE.MeshPhysicalMaterial({color:0xf2f2f0,roughness:.3,clearcoat:.6,envMapIntensity:.5});
+const mIma=new THREE.MeshStandardMaterial({color:0xb9bcc0,metalness:.9,roughness:.25});
+function encaixe(cx,cy){const c=bloco(190,22,3,5,[mCunha,mCunha],.4);c.position.set(cx,cy+TH/2-32,ZP+.3);addL(c,1);
+  for(const dx of[-70,70]){const m=new THREE.Mesh(new THREE.CylinderGeometry(7.5,7.5,3,24),mIma);m.rotation.x=Math.PI/2;m.position.set(cx+dx,cy-TH/2+30,ZP+1.8);addL(m,1);}}
 /* Lutron Caséta: placa de 3 módulos com teclado de cenas */
 const texCaseta=tela(300,476,(g,w,h)=>{g.fillStyle='#f4f4f2';g.fillRect(0,0,w,h);const k=4;
   g.fillStyle='#fbfbfa';rr(g,w/2-22*k,h/2-46*k,44*k,92*k,3*k);g.fill();g.strokeStyle='#d4d4d2';g.lineWidth=2;g.stroke();
@@ -416,18 +428,22 @@ const texAqaraMini=tela(288,472,(g,w,h)=>{const k=4;g.fillStyle='#f4f4f2';g.fill
 function aqaraMini(cx,cy){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);addL(g,3);sombraPeca(g,72,118);
   g.add(bloco(72,118,4,7,[new THREE.MeshPhysicalMaterial({color:0xffffff,map:texAqaraMini,roughness:.35,clearcoat:.4,envMapIntensity:.5}),mPlaca(0xf0f0ee)],.7));
   const vidro=placa(44,26,3,new THREE.MeshPhysicalMaterial({color:0x000000,transparent:true,opacity:.15,roughness:.05,clearcoat:1}));vidro.position.set(0,59-25,7.05);g.add(vidro);}
-function montarLinhas(n){NLIN=n;
+function montarLinhas(cfg){NLIN=cfg;
   LIN.forEach(o=>{o.parent&&o.parent.remove(o);const i=CAM.findIndex(c=>c.o===o);if(i>=0)CAM.splice(i,1);});LIN=[];
-  const L=LAY[n],fin=[[0xf6f6f4,0xffffff],[0x3b3b3e,0x444448],[0xcfc8bb,0xd8d2c6]];
-  for(let i=0;i<3;i++){const [x,y]=P(215+i*270,L.rows[0]);livingNow(x,y,...fin[i]);}
-  {let [x,y]=P(350,L.rows[1]);caseta(x,y);[x,y]=P(620,L.rows[1]);aqaraMini(x,y);}
-  if(n===4)for(let i=0;i<3;i++){const [x,y]=P(215+i*270,L.rows[2]);ilha(x,y,true);}
+  const L=LAY[cfg.length],fin=[[0xf6f6f4,0xffffff],[0x3b3b3e,0x444448],[0xcfc8bb,0xd8d2c6]],xs=n=>n===3?[215,485,755]:[350,620];
+  const lin=[
+    xs(+cfg[0]).map((x,i)=>()=>livingNow(...P(x,L.rows[0]),...fin[i])),
+    xs(+cfg[1]).map((x,i)=>()=>[caseta,aqaraMini,aqaraDuo][i](...P(x,L.rows[1]))),
+    cfg[2]?xs(+cfg[2]).map((x,i)=>()=>livingNow(...P(x,L.rows[2]),...(+cfg[2]===3?fin[i]:fin[i*2]),[1,2,4][+cfg[2]===3?i:i*2])):[]];
+  let nb=0;lin.forEach((l,r)=>l.forEach(f=>{f();nb++;}));
+  lin.forEach((l,r)=>xs(l.length).forEach(x=>{if(l.length)encaixe(...P(x,L.rows[r]));}));
   desenhaPainel();
-  if(ROTOK){const rb=ROT.find(r=>r.t==='Bases dos Produtos'),rt=ROT.find(r=>r.t==='Textos');
-    let [x,y]=P(100,L.rows[0]-60);rb.o.position.set(x-PIV.x,y-PIV.y,rb.o.position.z);rb.sub='Acrílico Branco 6mm · 230 × 170mm · '+(n===4?8:5)+' Peças';
-    [x,y]=P(300,L.lab[0]-8);rt.o.position.set(x-PIV.x,y-PIV.y,rt.o.position.z);legSig='';
-    document.querySelectorAll('#linhas button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));}}
-montarLinhas(3);
+  if(ROTOK){const rb=ROT.find(r=>r.t==='Bases dos Produtos'),rt=ROT.find(r=>r.t==='Textos'),re=ROT.find(r=>r.t==='Encaixe Removível');
+    let [x,y]=P(100,L.rows[0]-60);rb.o.position.set(x-PIV.x,y-PIV.y,rb.o.position.z);rb.sub='Acrílico Branco 6mm · 230 × 170mm · '+nb+' Peças';
+    [x,y]=P(300,L.lab[0]-8);rt.o.position.set(x-PIV.x,y-PIV.y,rt.o.position.z);
+    [x,y]=P(485+95,L.rows[0]-TH/2+32);re.o.position.set(x-PIV.x,y-PIV.y,re.o.position.z);legSig='';
+    document.querySelectorAll('#linhas button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===cfg));}}
+montarLinhas('32');
 
 /* logo HomeKit: acrílico espelhado 3 mm */
 const texLogo=carrega('logo-homekit.png',THREE.SRGBColorSpace);
@@ -602,7 +618,7 @@ function marca(v){document.querySelectorAll('.seg button[data-v]').forEach(b=>b.
 document.querySelectorAll('.seg button[data-v]').forEach(b=>b.onclick=()=>aplica(b.dataset.v,true));
 var area=null;
 function marcaCor(){document.querySelectorAll('#cores button').forEach(b=>b.setAttribute('aria-pressed',!!area&&b.dataset.c===acab[area]));}
-document.querySelectorAll('#linhas button').forEach(b=>b.onclick=()=>montarLinhas(+b.dataset.n));
+document.querySelectorAll('#linhas button').forEach(b=>b.onclick=()=>montarLinhas(b.dataset.n));
 document.querySelectorAll('#cores button').forEach(b=>b.onclick=()=>{if(area==='quadro')corQuadro(b.dataset.c);else if(area==='inter')corInter(b.dataset.c);});
 const dica=document.getElementById('dica');
 ctl.addEventListener('start',()=>{tw=null;marca('');dica.classList.add('off');paraTour();});
@@ -631,6 +647,7 @@ const ROT=[
   ancora(mx-MOD/2+20,my+MOD/2-20,ZP+MOD_AF+6,3,'Módulo da Tela','Acrílico Branco 6mm · 300 × 300mm'),
   ancora(mx-ESPM/2,my-40,ZP+MOD_AF/2,2,'Espaçador','Acrílico Branco 6mm · 180 × 180mm'),
   ancora(...P(100,955),ZP+6,2,'Bases dos Produtos','Acrílico Branco 6mm · 230 × 170mm · 5 Peças'),
+  ancora(...P(580,1007),ZP+3,1,'Encaixe Removível','Cunha 45° + 2 Ímãs de Neodímio · Sai Só Levantando a Base · Furação Padrão 4x2 para Trocar o Interruptor'),
   ancora(PX0+40,PCY-40,VAO+(ZM-VAO)/2,1,'Moldura','Acrílico Branco 6mm · 890 × 1520 × 25mm',null,1),
   ancora(PCX+180,PY0+40+6+12,ZM-3,1,'Fita LED COB','Branco Quente, Oculta e Voltada para a Parede',null,1),
   ancora(PCX-400,YB[0],10,0,'Barra Francesa','Alumínio · 800mm · 2 Peças'),
