@@ -31,7 +31,7 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
   text-align:right;line-height:1.4;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .mk{position:fixed;left:0;top:0;z-index:2;pointer-events:none;width:22px;height:22px;border-radius:50%;background:#fff;color:#1d1d1f;
   font-size:11px;font-weight:700;display:grid;place-items:center;box-shadow:0 0 0 4px rgba(20,20,22,.35),0 2px 10px rgba(0,0,0,.35);opacity:0}
-#cores{display:none}#cores.on{display:flex}#bVer{display:none}#bVer.on{display:inline-block}
+#cores{display:none}#cores.on{display:flex}#bVer{display:none}#bVer.on{display:inline-block}#linhas{display:none}#linhas.on{display:flex}
 #cores button[data-c]::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(255,255,255,.5)}
 #cores button[data-c=branco]::before{background:#f8f8f6}#cores button[data-c=cinza]::before{background:#a9a7a2}#cores button[data-c=preto]::before{background:#141416}#cores button[data-c=aco]::before{background:linear-gradient(135deg,#9da1a6,#e6e8ea 50%,#9da1a6)}
 .curto{display:none}@media (max-width:620px){.longo{display:none}.curto{display:inline}}
@@ -102,9 +102,9 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
   <button id="fimX" aria-label="Fechar">&times;</button>
   <small>Showroom Linked</small><h2 id="fimT">Proposta de Investimento</h2>
   <ul>
-    <li><div><b>Expositor Apple Home</b><span>Painel 970 &times; 1600mm, Moldura, Módulo da Tela, 5 Bases, LED com Fonte, Barra Francesa, Adesivos DTF e Instalação</span></div><em>R$ 4.500,00</em></li>
+    <li><div><b>Expositor Apple Home</b><span>Painel 970 &times; 1600mm, Moldura, Módulo da Tela, Bases dos Produtos, LED com Fonte, Barra Francesa, Adesivos DTF e Instalação</span></div><em>R$ 4.500,00</em></li>
     <li><div><b>Fundo da Parede de Interruptores</b><span>Painel de 1010 &times; 860mm com Acabamento à Escolha, Recortes para as 23 Peças, Logo em DTF e Montagem</span></div><em>R$ 750,00</em></li>
-    <li><div><b>Tampa do Quadro de Automação</b><span>Tampa 400 &times; 800mm com Ventilação, Base de Encaixe e Instalação</span></div><em>R$ 1.250,00</em></li>
+    <li><div><b>Tampa do Quadro de Automação</b><span>Tampa em Acrílico Cristal 400 &times; 550mm com Adesivo, Rasgo de Acesso, Ventilação, Base de Encaixe e Instalação</span></div><em>R$ 1.250,00</em></li>
   </ul>
   <div class="soma"><span>Valor das Peças Individuais</span><s>R$ 6.500,00</s></div>
   <div class="total"><span>Valor para Fechamento de Todas as Peças</span><strong>R$ 5.350,00</strong></div>
@@ -122,6 +122,7 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
   <div class="lin">
     <div id="cores" class="seg" role="group" aria-label="Acabamento"><button data-c="branco" aria-pressed="true">Branco</button><button data-c="cinza" aria-pressed="false">Cinza</button><button data-c="preto" aria-pressed="false">Preto</button><button data-c="aco" aria-pressed="false">Aço Escovado</button></div>
     <button id="bTour" aria-pressed="false">&#9654; Apresentar</button>
+    <div id="linhas" class="seg" role="group" aria-label="Linhas de interruptores"><button data-n="3" aria-pressed="true">3 Linhas</button><button data-n="4" aria-pressed="false">4 Linhas</button></div>
     <button id="bVer" aria-pressed="false">Ver verso</button>
     <button id="bMat" aria-pressed="false">Ver materiais</button>
     <button id="bNoite" aria-pressed="false">Noite</button>
@@ -240,12 +241,12 @@ function logoLk(g,cor,x,y,h){if(!LOGO_LK.complete||!LOGO_LK.naturalWidth)return;
 const K2=2.5;
 const cvP=document.createElement('canvas');cvP.width=PW*K2;cvP.height=PH*K2;
 const texPainel=new THREE.CanvasTexture(cvP);texPainel.colorSpace=THREE.SRGBColorSpace;texPainel.anisotropy=ANISO;
-function desenhaPainel(){const g=cvP.getContext('2d');g.setTransform(1,0,0,1,0,0);
+let NLIN=3;var ROTOK=false;
+const LAY={3:{rows:[1060,1330],lab:[1178,1448]},4:{rows:[965,1185,1405],lab:[1078,1298,null]}};
+function desenhaPainel(){const g=cvP.getContext('2d'),L=LAY[NLIN];g.setTransform(1,0,0,1,0,0);
   g.fillStyle='#f6f6f4';g.fillRect(0,0,cvP.width,cvP.height);
-  g.scale(K2,K2);g.textAlign='center';g.fillStyle='#5a5a5f';
-  g.fillStyle='#46464b';g.font='400 24px '+FONTE;g.fillText('Bticino Living Now',PW/2,1170);g.fillText('Aqara S100',PW/2,1495);
-  g.fillStyle='#c9c9c9';g.fillRect((PW-300)/2,1202,300,1);
-  logoLk(g,'#1d1d1f',PW/2,1515,60);
+  g.scale(K2,K2);g.textAlign='center';g.fillStyle='#46464b';g.font='400 22px '+FONTE;
+  g.fillText('Legrand Living Now',PW/2,L.lab[0]);g.fillText('Lutron Caséta  ·  Aqara',PW/2,L.lab[1]);
   texPainel.needsUpdate=true;}
 desenhaPainel();
 
@@ -353,7 +354,7 @@ caixa(220,55,28,fonteM,PCX,PY0+200,14,0);
 caixa(75,120,6,tomM,PCX+250,PY0+470,3,0);
 
 /* módulo da tela 300 x 300 sobre espaçador, com sombra e halo próprios sobre o painel */
-const [mx,my]=P(485,600);
+const [mx,my]=P(485,700);
 const ESPM=180;
 const aoMod=campo(MOD,MOD,24,120,{sombra:true,A:.5,s1:14,s2:55}); aoMod.position.set(mx+5,my-16,ZP+.8); ad(aoMod,1);
 const haloMod=campo(ESPM,ESPM,10,170,{s1:16,s2:60}); haloMod.position.set(mx,my,ZP+1.2); ad(haloMod,1);
@@ -371,30 +372,66 @@ const telaHV=placa(125.7,125.7,15,matTela); telaHV.position.z=9.9; hv.add(telaHV
 const lente=new THREE.Mesh(new THREE.CircleGeometry(1.4,20),new THREE.MeshStandardMaterial({color:0x1a2030,roughness:.1,metalness:.5}));
 lente.position.set(0,67.2,9.92); hv.add(lente);
 
-/* ilhas de produto */
-function ilha(cx,cy){const s=campo(230,210,18,40,{sombra:true,A:.3,s1:4,s2:14});s.position.set(cx+1,cy-3,ZP+.8);ad(s,1);
-  const m=bloco(230,210,18,6,[acrLisa(),acrBordaIlha],.5);m.position.set(cx,cy,ZP);ad(m,2);if(!ilhaRef)ilhaRef=m;return ZP+6;}
-let ilhaRef=null;
+/* ilhas de produto e interruptores: linhas alternáveis (3 ou 4 linhas no painel) */
+const TW=230,TH=170;let LIN=[];
+function addL(o,n){ad(o,n);LIN.push(o);return o;}
+function ilha(cx,cy,vazia){const s=campo(TW,TH,18,40,{sombra:true,A:.3,s1:4,s2:14});s.position.set(cx+1,cy-3,ZP+.8);addL(s,1);
+  const m=bloco(TW,TH,18,6,[acrLisa(),acrBordaIlha],.5);m.position.set(cx,cy,ZP);addL(m,2);
+  if(vazia){const t=placa(124,80,6,new THREE.MeshBasicMaterial({map:texVazia,transparent:true,depthWrite:false}));t.position.set(cx,cy,ZP+6.3);addL(t,2);}
+  return ZP+6;}
 function sombraPeca(g,w,h){const s=campo(w,h,4,24,{sombra:true,A:.4,s1:3,s2:9});s.position.set(1,-2.5,.6);g.add(s);}
-const [lw,lh]=[76,121];
-function bticino(cx,cy,cor,tecla){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);ad(g,3);sombraPeca(g,lw,lh);
-  const mp=new THREE.MeshPhysicalMaterial({color:cor,roughness:.38,clearcoat:.3,envMapIntensity:.6});
-  const mt=new THREE.MeshPhysicalMaterial({color:tecla,roughness:.3,clearcoat:.4,envMapIntensity:.6});
-  g.add(bloco(lw,lh,3.5,7,[mp,mp],.8));
-  const kw=(lw-10-1.2)/3;for(let i=0;i<3;i++){const k=bloco(kw,lh-10,1.5,1.6,[mt,mt],.3);k.position.set(-lw/2+5+kw/2+i*(kw+.6),0,7);g.add(k);}}
-function aqara(cx,cy,tipo,txt,cor){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);ad(g,3);sombraPeca(g,72,118);
-  const mb=new THREE.MeshPhysicalMaterial({color:0xf4f4f2,roughness:.3,clearcoat:.5,envMapIntensity:.6});
-  g.add(bloco(72,118,5,9,[mb,mb],.8));
-  const t=placa(48,48,7,new THREE.MeshBasicMaterial({map:texAqara(tipo,txt,cor),toneMapped:false}));t.position.set(0,28,9.05);g.add(t);
-  const l1=new THREE.Mesh(new THREE.PlaneGeometry(.5,46),new THREE.MeshBasicMaterial({color:0xcfcfcf}));l1.position.set(0,-28,9.05);g.add(l1);
-  const l2=new THREE.Mesh(new THREE.PlaneGeometry(60,.5),new THREE.MeshBasicMaterial({color:0xdadada}));l2.position.set(0,0,9.05);g.add(l2);}
-const finos=[[0x2b2b2d,0x333336],[0xf6f6f4,0xffffff],[0xcbb89c,0xd6c5aa]];
-for(let i=0;i<3;i++){const [x,y]=P(215+i*270,1015);bticino(x,y,...finos[i]);}
-{let [x,y]=P(350,1340);aqara(x,y,'luz','Luz','#ffd60a');[x,y]=P(620,1340);aqara(x,y,'cortina','Cortina','#ffd60a');}
+const texVazia=tela(496,320,(g,w,h)=>{g.setLineDash([14,10]);g.lineWidth=4;g.strokeStyle='rgba(60,60,66,.35)';rr(g,6,6,w-12,h-12,24);g.stroke();
+  g.fillStyle='rgba(60,60,66,.45)';g.font='500 30px '+FONTE;g.textAlign='center';g.fillText('Espaço Reservado',w/2,h/2+10);});
+const mPlaca=c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.36,clearcoat:.35,envMapIntensity:.6});
+/* Legrand Living Now 4x2 deitado, 3 teclas */
+function livingNow(cx,cy,cor,tecla){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);addL(g,3);sombraPeca(g,124,80);
+  g.add(bloco(124,80,3,6,[mPlaca(cor),mPlaca(cor)],.7));
+  const kw=(124-14-1.6)/3;for(let i=0;i<3;i++){const k=bloco(kw,80-12,1.5,1.8,[mPlaca(tecla),mPlaca(tecla)],.3);k.position.set(-62+7+kw/2+i*(kw+.8),0,6);g.add(k);
+    const led=new THREE.Mesh(new THREE.PlaneGeometry(.8,12),new THREE.MeshBasicMaterial({color:cor===0x3b3b3e?0x8a8a90:0xb8b8b8}));led.position.set(-62+7+kw-4+i*(kw+.8),0,7.85);g.add(led);}}
+/* Lutron Caséta: placa de 3 módulos com teclado de cenas */
+const texCaseta=tela(300,476,(g,w,h)=>{g.fillStyle='#f4f4f2';g.fillRect(0,0,w,h);const k=4;
+  g.fillStyle='#fbfbfa';rr(g,w/2-22*k,h/2-46*k,44*k,92*k,3*k);g.fill();g.strokeStyle='#d4d4d2';g.lineWidth=2;g.stroke();
+  const nomes=['Receber','Jantar','Relaxar'];g.textAlign='left';
+  for(let i=0;i<3;i++){const y=h/2-46*k+i*22*k;g.strokeStyle='#dcdcda';g.beginPath();g.moveTo(w/2-22*k,y+22*k);g.lineTo(w/2+22*k,y+22*k);g.stroke();
+    g.fillStyle='#6b6b70';g.font='500 '+(4.2*k)+'px '+FONTE;g.fillText(nomes[i],w/2-18*k,y+9*k);
+    g.fillStyle=i===1?'#f2f2f2':'#e0e0de';g.fillRect(w/2+17*k,y+5*k,1.2*k,12*k);}
+  const yb=h/2+20*k;g.strokeStyle='#9a9aa0';g.lineWidth=2.5;g.beginPath();g.moveTo(w/2-12*k,yb+10*k);g.lineTo(w/2-9*k,yb+13*k);g.lineTo(w/2-6*k,yb+10*k);
+  g.moveTo(w/2+6*k,yb+13*k);g.lineTo(w/2+9*k,yb+10*k);g.lineTo(w/2+12*k,yb+13*k);g.stroke();
+  g.strokeStyle='#dcdcda';g.beginPath();g.moveTo(w/2,yb+4*k);g.lineTo(w/2,yb+20*k);g.stroke();
+  g.fillStyle='#b5b5b8';g.font='500 '+(2.6*k)+'px '+FONTE;g.textAlign='center';g.fillText('LUTRON',w/2,yb+24.5*k);});
+function caseta(cx,cy){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);addL(g,3);sombraPeca(g,75,119);
+  g.add(bloco(75,119,3,6,[new THREE.MeshPhysicalMaterial({color:0xffffff,map:texCaseta,roughness:.4,clearcoat:.3,envMapIntensity:.5}),mPlaca(0xf0f0ee)],.7));
+  const tk=bloco(44,92,3,1.5,[new THREE.MeshPhysicalMaterial({color:0xffffff,map:texCaseta,transparent:true,opacity:0,depthWrite:false}),mPlaca(0xeeeeec)],.2);tk.position.z=6;g.add(tk);}
+/* Aqara 4x2 com mini tela */
+const texAqaraMini=tela(288,472,(g,w,h)=>{const k=4;g.fillStyle='#f4f4f2';g.fillRect(0,0,w,h);
+  g.fillStyle='#0d0d0f';rr(g,w/2-22*k,12*k,44*k,26*k,3*k);g.fill();
+  g.fillStyle='#ffd60a';rr(g,w/2-6*k,15*k,12*k,12*k,3*k);g.fill();icone(g,'luz',w/2,21*k,.55,'#141414');
+  g.fillStyle='#fff';g.font='500 '+(3.6*k)+'px '+FONTE;g.textAlign='center';g.fillText('Sala · Luz',w/2,33.5*k);
+  g.strokeStyle='#dadad8';g.lineWidth=2;
+  [[40,32],[73,15],[89,15]].forEach(([y,hh])=>{rr(g,w/2-22*k,y*k,44*k,hh*k,2*k);g.stroke();});
+  g.fillStyle='#8a8a8e';g.fillRect(w/2-2*k,68*k,4*k,.8*k);
+  g.strokeStyle='#8a8a8e';g.lineWidth=2.5;g.beginPath();g.moveTo(w/2-2.5*k,82*k);g.lineTo(w/2,79.5*k);g.lineTo(w/2+2.5*k,82*k);g.closePath();g.stroke();
+  g.beginPath();g.moveTo(w/2-2.5*k,95.5*k);g.lineTo(w/2,98*k);g.lineTo(w/2+2.5*k,95.5*k);g.closePath();g.stroke();
+  g.fillStyle='#b9b9bc';g.font='500 '+(3.2*k)+'px '+FONTE;g.fillText('Aqara',w/2,112*k);});
+function aqaraMini(cx,cy){const z=ilha(cx,cy);const g=new THREE.Group();g.position.set(cx,cy,z);addL(g,3);sombraPeca(g,72,118);
+  g.add(bloco(72,118,4,7,[new THREE.MeshPhysicalMaterial({color:0xffffff,map:texAqaraMini,roughness:.35,clearcoat:.4,envMapIntensity:.5}),mPlaca(0xf0f0ee)],.7));
+  const vidro=placa(44,26,3,new THREE.MeshPhysicalMaterial({color:0x000000,transparent:true,opacity:.15,roughness:.05,clearcoat:1}));vidro.position.set(0,59-25,7.05);g.add(vidro);}
+function montarLinhas(n){NLIN=n;
+  LIN.forEach(o=>{o.parent&&o.parent.remove(o);const i=CAM.findIndex(c=>c.o===o);if(i>=0)CAM.splice(i,1);});LIN=[];
+  const L=LAY[n],fin=[[0xf6f6f4,0xffffff],[0x3b3b3e,0x444448],[0xcfc8bb,0xd8d2c6]];
+  for(let i=0;i<3;i++){const [x,y]=P(215+i*270,L.rows[0]);livingNow(x,y,...fin[i]);}
+  {let [x,y]=P(350,L.rows[1]);caseta(x,y);[x,y]=P(620,L.rows[1]);aqaraMini(x,y);}
+  if(n===4)for(let i=0;i<3;i++){const [x,y]=P(215+i*270,L.rows[2]);ilha(x,y,true);}
+  desenhaPainel();
+  if(ROTOK){const rb=ROT.find(r=>r.t==='Bases dos Produtos'),rt=ROT.find(r=>r.t==='Textos');
+    let [x,y]=P(100,L.rows[0]-60);rb.o.position.set(x-PIV.x,y-PIV.y,rb.o.position.z);rb.sub='Acrílico Branco 6mm · 230 × 170mm · '+(n===4?8:5)+' Peças';
+    [x,y]=P(300,L.lab[0]-8);rt.o.position.set(x-PIV.x,y-PIV.y,rt.o.position.z);legSig='';
+    document.querySelectorAll('#linhas button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.n===n));}}
+montarLinhas(3);
 
 /* logo HomeKit: acrílico espelhado 3 mm */
 const texLogo=carrega('logo-homekit.png',THREE.SRGBColorSpace);
-Promise.all(espera).then(()=>{const t=texLogo,w=240,h=240*t.image.height/t.image.width,[lx,ly]=P(485,110+h/2);
+Promise.all(espera).then(()=>{const t=texLogo,w=600,h=420,[lx,ly]=P(485,70+h/2);
   const sombra=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,color:0x000000,transparent:true,opacity:.25,depthWrite:false}));
   sombra.position.set(lx+1.5,ly-3.5,ZP+.8);ad(sombra,1);
   for(let k=0;k<6;k++){const b=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,color:0x8a6a2a,alphaTest:.5,metalness:.6,roughness:.4}));
@@ -454,28 +491,44 @@ const QR=QL+606;                                   // início da porta preta, co
  const porta=plano(900,2250,new THREE.MeshBasicMaterial({map:tp,toneMapped:false}));
  porta.position.set(QR+450,1125,3);scene.add(porta);alvos.push(porta);matsInt.push(porta.material);
  const verga=plano(940,45,new THREE.MeshBasicMaterial({color:0x1d1612,toneMapped:false}));verga.position.set(QR+450,2272,3.5);scene.add(verga);matsInt.push(verga.material);}
+{const tv=tela(512,1024,(g,w,h)=>{g.fillStyle='#16181b';g.fillRect(0,0,w,h);
+   for(let y=0;y<h;y+=9){g.fillStyle=y%18?'#22252a':'#1b1d21';g.fillRect(0,y,w,5);}
+   g.fillStyle="rgba(215,218,222,.32)";g.fillRect(0,h*.52,w,h*.07);g.fillStyle='rgba(255,255,255,.08)';g.fillRect(0,h*.6,w,h*.012);
+   g.fillStyle='#2b2d31';g.fillRect(0,0,10,h);g.fillRect(w-10,0,10,h);});
+ tv.wrapS=THREE.RepeatWrapping;tv.repeat.set(3,1);
+ const vit=plano(3000,2700,new THREE.MeshBasicMaterial({map:tv,toneMapped:false}));vit.position.set(QL-47-1500,1350,6.5);scene.add(vit);alvos.push(vit);matsInt.push(vit.material);
+ const fita=new THREE.Mesh(new THREE.BoxGeometry(8,2240,4),new THREE.MeshBasicMaterial({color:LEDCOR,toneMapped:false}));fita.position.set(QR-4,1120,9);scene.add(fita);
+ globalThis.brilhoPorta=campo(8,2240,2,170,{s1:22,s2:90});brilhoPorta.position.set(QR-4,1120,7);scene.add(brilhoPorta);}
 const texQ=carrega('quadro.jpg',THREE.SRGBColorSpace),texQa=carrega('quadro-alfa.png');
 const fotoQ=plano(QFW,QFH,new THREE.MeshBasicMaterial({map:texQ,alphaMap:texQa,transparent:true,toneMapped:false,depthWrite:false}));
 fotoQ.position.set(QL+QFW/2,QT-QFH/2,4);scene.add(fotoQ);matsInt.push(fotoQ.material);
-const TQW=400,TQH=800,TQZ=60;
-// base macho: quadro de tiras de acrílico 6 mm fixado na parede, por dentro da tampa
+const TQW=400,TQH=550,TQZ=60,QOY=129.5;   // tampa cobre só as canaletas e módulos (não o hub redondo)
+const JAN={x:34,y:95.5,w:172,h:124},RASGO={x:16,y:91.5,w:98,h:16};  // janela do controlador e rasgo dos botões (relativos ao centro da tampa)
 const BMW=TQW-20-12-1,BMH=TQH-20-12-1;
-const aoQ=campo(TQW,TQH,24,140,{sombra:true,A:.4,s1:14,s2:60}); aoQ.position.set(QCX+5,QCY-14,5); ad(aoQ,0);
-const baseM=anel(BMW,BMH,8,6,34,acrBordaIlha); baseM.position.set(QCX,QCY,0); ad(baseM,0);
-// tampa fêmea (frente + laterais recuadas 10 mm), cor alternável
-
-const qFace=new THREE.MeshPhysicalMaterial({color:0xf8f8f6,metalness:0,roughness:.16,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:.55});
+const aoQ=campo(TQW,TQH,24,140,{sombra:true,A:.4,s1:14,s2:60}); aoQ.position.set(QCX+5,QCY+QOY-14,5); ad(aoQ,0);
+const baseM=anel(BMW,BMH,8,6,34,acrBordaIlha); baseM.position.set(QCX,QCY+QOY,0); ad(baseM,0);
+const furo=(w,h,r,cx,cy)=>new THREE.Path(arcShape(w,h,r).getPoints(16).map(p=>new THREE.Vector2(p.x-w/2+cx,p.y-h/2+cy)));
+const qAdes=new THREE.MeshStandardMaterial({color:0xf8f8f6,roughness:.55,metalness:0,envMapIntensity:.4,side:THREE.DoubleSide});
 const qLado=new THREE.MeshPhysicalMaterial({color:0xf2f0ea,roughness:.25,clearcoat:.6,envMapIntensity:.5,side:THREE.DoubleSide});
-const tampaG=new THREE.Group(); tampaG.position.set(QCX,QCY,0); scene.add(tampaG);
+const cristal=new THREE.MeshPhysicalMaterial({color:0xffffff,transparent:true,opacity:.14,roughness:.03,metalness:0,clearcoat:1,clearcoatRoughness:.02,envMapIntensity:1.4,depthWrite:false});
+const cristalB=new THREE.MeshPhysicalMaterial({color:0xcfeee6,transparent:true,opacity:.55,roughness:.05,clearcoat:1,envMapIntensity:1.2});
+const tampaG=new THREE.Group(); tampaG.position.set(QCX,QCY+QOY,0); scene.add(tampaG);
 const anelQ=anel(TQW-20,TQH-20,14,6,TQZ-6,qLado); tampaG.add(anelQ);
-const tampa=bloco(TQW,TQH,24,6,[qFace,qLado],.6); tampa.position.z=TQZ-6; tampaG.add(tampa);
+{const sh=arcShape(TQW,TQH,24);sh.holes.push(new THREE.Path(arcShape(RASGO.w,RASGO.h,RASGO.h/2).getPoints(16).map(p=>new THREE.Vector2(p.x-RASGO.w/2+RASGO.x+TQW/2,p.y-RASGO.h/2+RASGO.y+TQH/2))));
+ const g=new THREE.ExtrudeGeometry(sh,{depth:6,bevelEnabled:false,curveSegments:24});g.translate(-TQW/2,-TQH/2,TQZ-6);
+ const fr=new THREE.Mesh(g,[cristal,cristalB]);fr.renderOrder=2;tampaG.add(fr);alvos.push(fr);
+ const sa=arcShape(TQW-1,TQH-1,23.5);sa.holes.push(new THREE.Path(arcShape(JAN.w,JAN.h,6).getPoints(16).map(p=>new THREE.Vector2(p.x-JAN.w/2+JAN.x+(TQW-1)/2,p.y-JAN.h/2+JAN.y+(TQH-1)/2))));
+ const ga=new THREE.ShapeGeometry(sa,24);ga.translate(-(TQW-1)/2,-(TQH-1)/2,TQZ-6.2);
+ const uv=ga.attributes.uv,pp=ga.attributes.position;for(let k=0;k<uv.count;k++)uv.setXY(k,(pp.getX(k)+TQW/2)/TQW,(pp.getY(k)+TQH/2)/TQH);
+ const ade=new THREE.Mesh(ga,qAdes);ade.receiveShadow=true;tampaG.add(ade);}
 const fendaM=new THREE.MeshBasicMaterial({color:0x2a2a2c});
 for(const yy of[TQH/2-10.2,-TQH/2+10.2])for(let i=-3;i<=3;i++){const f=new THREE.Mesh(new THREE.BoxGeometry(34,.8,14),fendaM);f.position.set(i*48,yy+(yy>0?.5:-.5),TQZ/2);tampaG.add(f);}
+const NOME_AC={branco:'Branco',cinza:'Cinza',preto:'Preto',aco:'Aço Escovado'};
 function aplicaAcab(mats,k){const a=ACAB[k];mats.forEach(m=>{m.color.setHex(a.cor);m.roughness=a.r;m.metalness=a.m;m.map=k==='aco'?texAco:null;
   m.clearcoat=k==='aco'?.1:(m===qLado?.6:1);m.envMapIntensity=k==='aco'?1.2:.55;m.needsUpdate=true;});}
 const acab={quadro:'branco',inter:'cinza'};
-function corQuadro(k){acab.quadro=k;aplicaAcab([qFace,qLado],k);if(k==='branco')qLado.color.setHex(0xf2f0ea);
-  fendaM.color.setHex(k==='preto'?0x55555a:0x2a2a2c);ROTQ.sub=ACAB[k].txt+' · 400 × 800 × 60mm';legSig='';marcaCor();}
+function corQuadro(k){acab.quadro=k;aplicaAcab([qAdes,qLado],k);qAdes.roughness=k==='aco'?.34:.55;if(k==='branco')qLado.color.setHex(0xf2f0ea);
+  fendaM.color.setHex(k==='preto'?0x55555a:0x2a2a2c);ROTQ.sub='Acrílico Cristal 6mm + Adesivo '+NOME_AC[k]+' · 400 × 550 × 60mm';legSig='';marcaCor();}
 
 /* ---------- Luz ---------- */
 const hemi=new THREE.HemisphereLight(0xffffff,0x8a8784,1.1); scene.add(hemi);
@@ -528,6 +581,7 @@ function marca(v){document.querySelectorAll('.seg button[data-v]').forEach(b=>b.
 document.querySelectorAll('.seg button[data-v]').forEach(b=>b.onclick=()=>aplica(b.dataset.v,true));
 var area=null;
 function marcaCor(){document.querySelectorAll('#cores button').forEach(b=>b.setAttribute('aria-pressed',!!area&&b.dataset.c===acab[area]));}
+document.querySelectorAll('#linhas button').forEach(b=>b.onclick=()=>montarLinhas(+b.dataset.n));
 document.querySelectorAll('#cores button').forEach(b=>b.onclick=()=>{if(area==='quadro')corQuadro(b.dataset.c);else if(area==='inter')corInter(b.dataset.c);});
 const dica=document.getElementById('dica');
 ctl.addEventListener('start',()=>{tw=null;marca('');dica.classList.add('off');paraTour();});
@@ -549,25 +603,27 @@ function ancora(x,y,z,n,t,sub,grupo,vs=0){const o=new THREE.Object3D();o.positio
   const d=document.createElement('div');d.className='mk';document.getElementById('rotulos').appendChild(d);
   return {o,d,t,sub,vs,lado:!!grupo,v:new THREE.Vector3()};}
 const ROT=[
-  ancora(...P(400,170),ZP+3,2,'Logo HomeKit','Peça Já Produzida · 240 × 178mm'),
+  ancora(...P(250,150),ZP+3,2,'Logo HomeKit','Peça Já Produzida · 600 × 420mm'),
   ancora(PX0+30,PY1-430,ZP,1,'Painel','Acrílico Branco 6mm · 970 × 1600mm'),
   ancora(PCX+380,YB[0]-14,ZM-10,1,'Barra Francesa · Painel','Alumínio, Colada no Verso',null,2),
-  ancora(...P(330,1160),ZP,1,'Textos e Logo Linked','Adesivo DTF'),
+  ancora(...P(300,1125),ZP,1,'Textos','Adesivo DTF'),
   ancora(mx-MOD/2+20,my+MOD/2-20,ZP+MOD_AF+6,3,'Módulo da Tela','Acrílico Branco 6mm · 300 × 300mm'),
   ancora(mx-ESPM/2,my-40,ZP+MOD_AF/2,2,'Espaçador','Acrílico Branco 6mm · 180 × 180mm'),
-  ancora(...P(115,1015),ZP+6,2,'Bases dos Produtos','Acrílico Branco 6mm · 230 × 210mm · 5 Peças'),
+  ancora(...P(100,955),ZP+6,2,'Bases dos Produtos','Acrílico Branco 6mm · 230 × 170mm · 5 Peças'),
   ancora(PX0+40,PCY-40,VAO+(ZM-VAO)/2,1,'Moldura','Acrílico Branco 6mm · 890 × 1520 × 25mm',null,1),
   ancora(PCX+180,PY0+40+6+12,ZM-3,1,'Fita LED COB','Branco Quente, Oculta e Voltada para a Parede',null,1),
   ancora(PCX-400,YB[0],10,0,'Barra Francesa','Alumínio · 800mm · 2 Peças'),
   ancora(PCX+110,PY0+200,28,0,'Fonte 24V e Tomada','Atrás do Painel'),
-  ancora(-TQW/2+40,TQH/2-80,TQZ,0,'Tampa do Quadro · Fêmea','Acrílico Branco 6mm',tampaG),
-  ancora(QCX+BMW/2,QCY+BMH/2-120,34,0,'Base de Encaixe · Macho','Acrílico Branco 6mm · 367 × 767 × 34mm'),
+  ancora(-TQW/2+40,TQH/2-80,TQZ,0,'Tampa do Quadro · Fêmea','',tampaG),
+  ancora(RASGO.x+RASGO.w/2+8,RASGO.y,TQZ,0,'Rasgo de Acesso','Botões do Controlador sem Tirar a Tampa',tampaG),
+  ancora(QCX+BMW/2,QCY+QOY+BMH/2-120,34,0,'Base de Encaixe · Macho','Acrílico Branco 6mm · 367 × 517 × 34mm'),
   ancora(60,-TQH/2+10,TQZ/2,0,'Ventilação','Rasgos nas Laterais',tampaG),
   ancora(fz0+60,fy0+60,20,0,'Fundo dos Interruptores','Acrílico Cinza 6mm',lado),
   ancora(fU,fy1-85,20,0,'Logo Linked','Adesivo DTF',lado)];
 var ROTQ=ROT.find(r=>r.t.startsWith('Tampa do Quadro')),ROTF=ROT.find(r=>r.t.startsWith('Fundo'));
-ROTQ.sub+=' · 400 × 800 × 60mm';ROTF.sub+=' · 1010 × 860mm';
+ROTQ.sub='Acrílico Cristal 6mm + Adesivo Branco · 400 × 550 × 60mm';ROTF.sub+=' · 1010 × 860mm';
 const leg=document.getElementById('leg'),legOl=leg.querySelector('ol');let legSig='';
+ROTOK=true;montarLinhas(NLIN);
 const bM=document.getElementById('bMat');
 {const f=document.getElementById('fim');const abre=v=>{f.classList.toggle('on',v);if(v)paraTour();};
  document.getElementById('bFim').onclick=()=>abre(true);document.getElementById('fimX').onclick=()=>abre(false);
@@ -600,7 +656,7 @@ cota([PX0+PW+80,PY0,ZP],[PX0+PW+80,PY1,ZP],'1600mm',null,1);
 cota([fz0,fy1+70,20],[fz1,fy1+70,20],'1010mm',lado);
 cota([fz1+70,fy0,20],[fz1+70,fy1,20],'860mm',lado);
 cota([-TQW/2,TQH/2+60,TQZ],[TQW/2,TQH/2+60,TQZ],'400mm',tampaG);
-cota([TQW/2+60,-TQH/2,TQZ],[TQW/2+60,TQH/2,TQZ],'800mm',tampaG);
+cota([TQW/2+60,-TQH/2,TQZ],[TQW/2+60,TQH/2,TQZ],'550mm',tampaG);
 const px=v=>[(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight];
 function cotas(op){COT.forEach(c=>{c.va.setFromMatrixPosition(c.pa.matrixWorld).project(cam);c.vb.setFromMatrixPosition(c.pb.matrixWorld).project(cam);
   const ok=op>0&&c.va.z<1&&c.vb.z<1&&Math.max(Math.abs(c.va.x),Math.abs(c.vb.x))<1.1&&Math.max(Math.abs(c.va.y),Math.abs(c.vb.y))<1.1;
@@ -635,6 +691,7 @@ function luzes(){const L=led;
   hemi.intensity=1.1-.85*noite; key.intensity=1.7-1.45*noite; fill.intensity=.35-.3*noite; janela.intensity=.55-.45*noite;
   somParede.material.opacity=.3-.2*noite;
   halo.material.uniforms.k.value=L*(.42+.95*noite);
+  brilhoPorta.material.uniforms.k.value=.45+.6*noite;
   haloMod.material.uniforms.k.value=L*(.5+.7*noite);
   acrBorda.emissiveIntensity=L*(.3+.8*noite); matMold.emissiveIntensity=L*(.12+.3*noite); bMod.emissiveIntensity=L*(.45+.8*noite);
   matTela.color.setScalar(1-.25*noite);
@@ -658,10 +715,10 @@ aplica('parede',false);
   ver+=(verA-ver)*(1-Math.exp(-dt*3)); if(Math.abs(verA-ver)<1e-3)ver=verA;
   {const e=ease(ver);conj.position.set(PCX,PCY,ZM+720*e);conj.rotation.y=Math.PI*e;
    halo.visible=aoParede.visible=e<.5;}
-  {const e=ease(mat);tampaG.position.set(QCX-(retrato()?430:560)*e,QCY,330*e);tampaG.rotation.y=-2.3*e;}
+  {const e=ease(mat);tampaG.position.set(QCX-(retrato()?430:560)*e,QCY+QOY,330*e);tampaG.rotation.y=-2.3*e;}
   {const na=ctl.target.x<QR+300?'quadro':(ctl.target.x>CANTO-500&&ctl.target.z>2300?'inter':null);
    if(na!==area){area=na;document.getElementById('cores').classList.toggle('on',!!area);marcaCor();}
-   bV.classList.toggle('on',ctl.target.x>200&&ctl.target.z<1800||!!verA);}
+   const ap=ctl.target.x>200&&ctl.target.z<1800;bV.classList.toggle('on',ap||!!verA);document.getElementById('linhas').classList.toggle('on',ap);}
   if(tw){ctl.minAzimuthAngle=-Infinity;ctl.maxAzimuthAngle=Infinity;}
   else{const lat=ctl.target.x>CANTO-500&&ctl.target.z>1200;
     const qd=ctl.target.x<QR+300;
