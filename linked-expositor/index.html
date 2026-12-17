@@ -122,7 +122,7 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
     <button data-v="geral">Visão Geral</button><button data-v="parede" aria-pressed="true">Parede</button><button data-v="frente">Frente</button>
     <button data-v="lateral">Lateral</button><button data-v="inter">Interruptores</button><button data-v="quadro">Quadro</button></div></div>
   <div class="lin">
-    <div id="cores" class="seg" role="group" aria-label="Acabamento"><button data-c="branco" aria-pressed="true">Branco</button><button data-c="cinza" aria-pressed="false">Cinza</button><button data-c="preto" aria-pressed="false">Preto</button><button data-c="aco" aria-pressed="false">Aço Escovado</button><button id="bMol" aria-pressed="false">Mostrar MolSmart</button></div>
+    <div id="cores" class="seg" role="group" aria-label="Acabamento"><button data-c="branco" aria-pressed="true">Branco</button><button data-c="cinza" aria-pressed="false">Cinza</button><button data-c="preto" aria-pressed="false">Preto</button><button data-c="aco" aria-pressed="false">Aço Escovado</button></div>
     <button id="bTour" aria-pressed="false">&#9654; Apresentar</button>
     <div id="linhas" class="seg" role="group" aria-label="Linhas de interruptores"><button data-n="33" aria-pressed="true">3 · 3</button><button data-n="333" aria-pressed="false">3 · 3 · 3</button></div>
     <div id="corP" class="seg" role="group" aria-label="Cor do fundo do painel"><span class="rotSeg">Fundo</span><button data-p="branco" aria-pressed="true" aria-label="Fundo branco"></button><button data-p="preto" aria-pressed="false" aria-label="Fundo preto"></button></div>
@@ -558,8 +558,9 @@ const texQ=carrega('quadro.jpg',THREE.SRGBColorSpace),texQa=carrega('quadro-alfa
 const fotoQ=plano(QFW,QFH,new THREE.MeshBasicMaterial({map:texQ,alphaMap:texQa,transparent:true,toneMapped:false,depthWrite:false}));
 fotoQ.position.set(QL+QFW/2,QT-QFH/2,4);scene.add(fotoQ);matsInt.push(fotoQ.material);
 const TQW=400,TQH=550,TQZ=60,QOY=129.5;   // tampa cobre só as canaletas e módulos (não o hub redondo)
-const JAN2={x:5.5,y:-110,w:118,h:118};  // recorte opcional no adesivo sobre a MolSmart (o acrílico continua inteiro)
-const JAN={x:50.5,y:93,w:159,h:56},RASGO={x:52,y:90,w:140,h:26};  // janela do controlador e disjuntor; rasgo único sobre os botões e a alavanca do disjuntor (relativos ao centro da tampa)
+/* adesivo só sobre as canaletas cinza (moldura + barra do meio); o resto da tampa é acrílico cristal 100% transparente */
+const ADES={fora:{x:5,y:-7,w:336,h:457},furos:[{x:6,y:87,w:256,h:167},{x:8,y:-116.5,w:256,h:164}]};
+const RASGO={x:52,y:90,w:140,h:26};  // janela do controlador e disjuntor; rasgo único sobre os botões e a alavanca do disjuntor (relativos ao centro da tampa)
 const BMW=TQW-20-12-1,BMH=TQH-20-12-1;
 const aoQ=campo(TQW,TQH,24,140,{sombra:true,A:.4,s1:14,s2:60}); aoQ.position.set(QCX+5,QCY+QOY-14,5); ad(aoQ,0);
 const baseM=anel(BMW,BMH,8,6,34,new THREE.MeshPhysicalMaterial({color:0xf2f0ea,roughness:.25,clearcoat:.6,envMapIntensity:.5})); baseM.position.set(QCX,QCY+QOY,0); ad(baseM,0);
@@ -573,13 +574,12 @@ const anelQ=anel(TQW-20,TQH-20,14,6,TQZ-6,qLado); tampaG.add(anelQ);
 {const sh=arcShape(TQW,TQH,24);sh.holes.push(new THREE.Path(arcShape(RASGO.w,RASGO.h,RASGO.h/2).getPoints(16).map(p=>new THREE.Vector2(p.x-RASGO.w/2+RASGO.x+TQW/2,p.y-RASGO.h/2+RASGO.y+TQH/2))));
  const g=new THREE.ExtrudeGeometry(sh,{depth:6,bevelEnabled:false,curveSegments:24});g.translate(-TQW/2,-TQH/2,TQZ-6);
  const fr=new THREE.Mesh(g,[cristal,cristalB]);fr.renderOrder=2;tampaG.add(fr);alvos.push(fr);
- const furoA=j=>new THREE.Path(arcShape(j.w,j.h,6).getPoints(16).map(p=>new THREE.Vector2(p.x-j.w/2+j.x+(TQW-1)/2,p.y-j.h/2+j.y+(TQH-1)/2)));
- const geoAdes=mostra=>{const sa=arcShape(TQW-1,TQH-1,23.5);sa.holes.push(furoA(JAN));if(mostra)sa.holes.push(furoA(JAN2));
-  const ga=new THREE.ShapeGeometry(sa,24);ga.translate(-(TQW-1)/2,-(TQH-1)/2,TQZ-6.2);
+ const pts=(j,r)=>arcShape(j.w,j.h,r).getPoints(16).map(p=>new THREE.Vector2(p.x-j.w/2+j.x,p.y-j.h/2+j.y));
+ const geoAdes=()=>{const sa=new THREE.Shape(pts(ADES.fora,6));ADES.furos.forEach(f=>sa.holes.push(new THREE.Path(pts(f,3))));
+  const ga=new THREE.ShapeGeometry(sa,24);ga.translate(0,0,TQZ-6.2);
   const uv=ga.attributes.uv,pp=ga.attributes.position;for(let k=0;k<uv.count;k++)uv.setXY(k,(pp.getX(k)+TQW/2)/TQW,(pp.getY(k)+TQH/2)/TQH);return ga;};
- const ade=new THREE.Mesh(geoAdes(false),qAdes);ade.receiveShadow=true;tampaG.add(ade);
- globalThis.janelaMolSmart=v=>{ade.geometry.dispose();ade.geometry=geoAdes(v);
-   const b=document.getElementById('bMol');b.setAttribute('aria-pressed',v);legSig='';};
+ const ade=new THREE.Mesh(geoAdes(),qAdes);ade.receiveShadow=true;tampaG.add(ade);
+
  const pr=arcShape(RASGO.w,RASGO.h,RASGO.h/2).getPoints(24).map(p=>new THREE.Vector3(p.x-RASGO.w/2+RASGO.x,p.y-RASGO.h/2+RASGO.y,TQZ+.3));
  const bo=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pr),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));tampaG.add(bo);
  const so=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pr.map(p=>new THREE.Vector3(p.x+.8,p.y-.8,TQZ-6.1))),new THREE.LineBasicMaterial({color:0x000000,transparent:true,opacity:.5}));tampaG.add(so);}
@@ -626,7 +626,7 @@ const XQ=QXC+QDX;                                  // canto da fachada de vidro,
 function aplicaAcab(mats,k){const a=ACAB[k];mats.forEach(m=>{m.color.setHex(a.cor);m.roughness=a.r;m.metalness=a.m;m.map=k==='aco'?texAco:null;
   m.clearcoat=k==='aco'?.1:(m===qLado?.6:1);m.envMapIntensity=k==='aco'?1.2:.55;m.needsUpdate=true;});}
 const acab={quadro:'branco',inter:'cinza'};
-function corQuadro(k){acab.quadro=k;aplicaAcab([qAdes,qLado],k);qAdes.roughness=k==='aco'?.34:.55;if(k==='branco')qLado.color.setHex(0xf2f0ea);
+function corQuadro(k){acab.quadro=k;aplicaAcab([qAdes,qLado,baseM.material],k);qAdes.roughness=k==='aco'?.34:.55;if(k==='branco')qLado.color.setHex(0xf2f0ea);
   fendaM.color.setHex(k==='preto'?0x55555a:0x2a2a2c);ROTQ.sub='Acrílico Cristal 6mm + Adesivo '+NOME_AC[k]+' · 400 × 550 × 60mm';legSig='';marcaCor();}
 
 /* ---------- Luz ---------- */
@@ -680,11 +680,10 @@ function voar(p,t,fov,anim=true){if(!anim){cam.position.copy(p);ctl.target.copy(
 function marca(v){document.querySelectorAll('.seg button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));}
 document.querySelectorAll('.seg button[data-v]').forEach(b=>b.onclick=()=>aplica(b.dataset.v,true));
 var area=null;
-function marcaCor(){document.getElementById('bMol').style.display=area==='quadro'?'':'none';document.querySelectorAll('#cores button[data-c]').forEach(b=>b.setAttribute('aria-pressed',!!area&&b.dataset.c===acab[area]));}
+function marcaCor(){document.querySelectorAll('#cores button[data-c]').forEach(b=>b.setAttribute('aria-pressed',!!area&&b.dataset.c===acab[area]));}
 document.querySelectorAll('#linhas button').forEach(b=>b.onclick=()=>montarLinhas(b.dataset.n));
 document.querySelectorAll('#corP button').forEach(b=>b.onclick=()=>corPainel('fundo',b.dataset.p));
 document.querySelectorAll('#corM button').forEach(b=>b.onclick=()=>corPainel('mod',b.dataset.p));
-document.getElementById('bMol').onclick=e=>{e.stopPropagation();janelaMolSmart(document.getElementById('bMol').getAttribute('aria-pressed')!=='true');};
 document.querySelectorAll('#cores button[data-c]').forEach(b=>b.onclick=()=>{if(area==='quadro')corQuadro(b.dataset.c);else if(area==='inter')corInter(b.dataset.c);});
 const dica=document.getElementById('dica');
 ctl.addEventListener('start',()=>{tw=null;marca('');dica.classList.add('off');paraTour();});
@@ -719,9 +718,9 @@ const ROT=[
   ancora(PCX-400,YB[0],10,0,'Barra Francesa','Alumínio · 800mm · 2 Peças'),
   ancora(PCX+110,PY0+200,28,0,'Fonte 24V e Tomada','Atrás do Painel'),
   ancora(-TQW/2+40,TQH/2-80,TQZ,0,'Tampa do Quadro · Fêmea','',tampaG),
-  ancora(JAN2.x+JAN2.w/2-10,JAN2.y+JAN2.h/2-14,TQZ,0,'Recorte Opcional · MolSmart','Só no Adesivo · Acrílico Inteiro · 118 × 118mm',tampaG),
+  ancora(-150,-15,TQZ,0,'Adesivo','Só sobre as Canaletas Cinza · Restante Transparente',tampaG),
   ancora(RASGO.x+RASGO.w/2+8,RASGO.y,TQZ,0,'Rasgo de Acesso · 140 × 26mm','Botões do Controlador e Disjuntor sem Tirar a Tampa',tampaG),
-  ancora(QCX+BMW/2,QCY+QOY+BMH/2-120,34,0,'Base de Encaixe · Macho','Acrílico Branco 6mm · 367 × 517 × 34mm',qG),
+  ancora(QCX+BMW/2,QCY+QOY+BMH/2-120,34,0,'Base de Encaixe · Macho','Acrílico 6mm na Cor Escolhida · 367 × 517 × 34mm',qG),
   ancora(60,-TQH/2+10,TQZ/2,0,'Ventilação','Rasgos nas Laterais',tampaG),
   ancora(fz0+60,fy0+60,20,0,'Fundo dos Interruptores','Acrílico Cinza 6mm',lado),
   ancora(fU,fy1-85,20,0,'Logo Linked','Adesivo DTF',lado)];
