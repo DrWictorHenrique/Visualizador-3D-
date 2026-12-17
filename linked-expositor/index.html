@@ -123,6 +123,7 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
     <button data-v="lateral">Lateral</button><button data-v="inter">Interruptores</button><button data-v="quadro">Quadro</button></div></div>
   <div class="lin">
     <div id="cores" class="seg" role="group" aria-label="Acabamento"><button data-c="branco" aria-pressed="true">Branco</button><button data-c="cinza" aria-pressed="false">Cinza</button><button data-c="preto" aria-pressed="false">Preto</button><button data-c="aco" aria-pressed="false">Aço Escovado</button></div>
+    <div id="adesQ" class="seg" role="group" aria-label="Adesivo da tampa"><button data-a="fechado" aria-pressed="true">Bordas Fechadas</button><button data-a="canaletas" aria-pressed="false">Só Canaletas</button></div>
     <button id="bTour" aria-pressed="false">&#9654; Apresentar</button>
     <div id="linhas" class="seg" role="group" aria-label="Linhas de interruptores"><button data-n="33" aria-pressed="true">3 · 3</button><button data-n="333" aria-pressed="false">3 · 3 · 3</button></div>
     <div id="corP" class="seg" role="group" aria-label="Cor do fundo do painel"><span class="rotSeg">Fundo</span><button data-p="branco" aria-pressed="true" aria-label="Fundo branco"></button><button data-p="preto" aria-pressed="false" aria-label="Fundo preto"></button></div>
@@ -575,10 +576,14 @@ const anelQ=anel(TQW-20,TQH-20,14,6,TQZ-6,qLado); tampaG.add(anelQ);
  const g=new THREE.ExtrudeGeometry(sh,{depth:6,bevelEnabled:false,curveSegments:24});g.translate(-TQW/2,-TQH/2,TQZ-6);
  const fr=new THREE.Mesh(g,[cristal,cristalB]);fr.renderOrder=2;tampaG.add(fr);alvos.push(fr);
  const pts=(j,r)=>arcShape(j.w,j.h,r).getPoints(16).map(p=>new THREE.Vector2(p.x-j.w/2+j.x,p.y-j.h/2+j.y));
- const geoAdes=()=>{const sa=new THREE.Shape(pts(ADES.fora,6));ADES.furos.forEach(f=>sa.holes.push(new THREE.Path(pts(f,3))));
+ const geoAdes=f=>{const sa=new THREE.Shape(f?pts({x:0,y:0,w:TQW-1,h:TQH-1},23.5):pts(ADES.fora,6));ADES.furos.forEach(f=>sa.holes.push(new THREE.Path(pts(f,3))));
   const ga=new THREE.ShapeGeometry(sa,24);ga.translate(0,0,TQZ-6.2);
   const uv=ga.attributes.uv,pp=ga.attributes.position;for(let k=0;k<uv.count;k++)uv.setXY(k,(pp.getX(k)+TQW/2)/TQW,(pp.getY(k)+TQH/2)/TQH);return ga;};
- const ade=new THREE.Mesh(geoAdes(),qAdes);ade.receiveShadow=true;tampaG.add(ade);
+ const ade=new THREE.Mesh(geoAdes(true),qAdes);ade.receiveShadow=true;tampaG.add(ade);
+ /* opção do adesivo: bordas fechadas (só o meio do quadro aparece) ou só sobre as canaletas */
+ globalThis.modoAdesivo=f=>{ade.geometry.dispose();ade.geometry=geoAdes(f);
+   const r=ROT.find(x=>x.t==='Adesivo');if(r)r.sub=f?'Bordas Fechadas · Só o Meio do Quadro Aparece':'Só sobre as Canaletas Cinza · Restante Transparente';legSig='';
+   document.querySelectorAll('#adesQ button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.a==='fechado')===f));};
 
  const pr=arcShape(RASGO.w,RASGO.h,RASGO.h/2).getPoints(24).map(p=>new THREE.Vector3(p.x-RASGO.w/2+RASGO.x,p.y-RASGO.h/2+RASGO.y,TQZ+.3));
  const bo=new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pr),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));tampaG.add(bo);
@@ -680,10 +685,11 @@ function voar(p,t,fov,anim=true){if(!anim){cam.position.copy(p);ctl.target.copy(
 function marca(v){document.querySelectorAll('.seg button[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v));}
 document.querySelectorAll('.seg button[data-v]').forEach(b=>b.onclick=()=>aplica(b.dataset.v,true));
 var area=null;
-function marcaCor(){document.querySelectorAll('#cores button[data-c]').forEach(b=>b.setAttribute('aria-pressed',!!area&&b.dataset.c===acab[area]));}
+function marcaCor(){document.getElementById('adesQ').style.display=area==='quadro'?'':'none';document.querySelectorAll('#cores button[data-c]').forEach(b=>b.setAttribute('aria-pressed',!!area&&b.dataset.c===acab[area]));}
 document.querySelectorAll('#linhas button').forEach(b=>b.onclick=()=>montarLinhas(b.dataset.n));
 document.querySelectorAll('#corP button').forEach(b=>b.onclick=()=>corPainel('fundo',b.dataset.p));
 document.querySelectorAll('#corM button').forEach(b=>b.onclick=()=>corPainel('mod',b.dataset.p));
+document.querySelectorAll('#adesQ button').forEach(b=>b.onclick=e=>{e.stopPropagation();modoAdesivo(b.dataset.a==='fechado');});
 document.querySelectorAll('#cores button[data-c]').forEach(b=>b.onclick=()=>{if(area==='quadro')corQuadro(b.dataset.c);else if(area==='inter')corInter(b.dataset.c);});
 const dica=document.getElementById('dica');
 ctl.addEventListener('start',()=>{tw=null;marca('');dica.classList.add('off');paraTour();});
@@ -718,7 +724,7 @@ const ROT=[
   ancora(PCX-400,YB[0],10,0,'Barra Francesa','Alumínio · 800mm · 2 Peças'),
   ancora(PCX+110,PY0+200,28,0,'Fonte 24V e Tomada','Atrás do Painel'),
   ancora(-TQW/2+40,TQH/2-80,TQZ,0,'Tampa do Quadro · Fêmea','',tampaG),
-  ancora(-150,-15,TQZ,0,'Adesivo','Só sobre as Canaletas Cinza · Restante Transparente',tampaG),
+  ancora(-150,-15,TQZ,0,'Adesivo','Bordas Fechadas · Só o Meio do Quadro Aparece',tampaG),
   ancora(RASGO.x+RASGO.w/2+8,RASGO.y,TQZ,0,'Rasgo de Acesso · 140 × 26mm','Botões do Controlador e Disjuntor sem Tirar a Tampa',tampaG),
   ancora(QCX+BMW/2,QCY+QOY+BMH/2-120,34,0,'Base de Encaixe · Macho','Acrílico 6mm na Cor Escolhida · 367 × 517 × 34mm',qG),
   ancora(60,-TQH/2+10,TQZ/2,0,'Ventilação','Rasgos nas Laterais',tampaG),
