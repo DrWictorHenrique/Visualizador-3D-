@@ -112,7 +112,7 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
   <div class="total"><span>Valor para Fechamento de Todas as Peças</span><strong>R$ 5.350,00</strong></div>
   <p class="eco">Economia de R$ 1.150,00 Fechando o Projeto Completo</p>
 </div></div>
-<div id="nota">Simulação sobre foto do local.<br>Cores e brilho aproximados.</div>
+<div id="nota">Simulação sobre foto do local.<br>Cores e brilho aproximados.<br><b>Modelo aprovado em 17/12/2026:</b><br>Painel HomeKit 3 · 3 · 3 · Fundo e Módulos Brancos</div>
 <svg id="cotas" aria-hidden="true"></svg>
 <div id="rotulos"></div>
 <div id="leg" aria-live="polite"><h2>Materiais</h2><ol></ol></div>
@@ -125,7 +125,7 @@ button[aria-pressed="true"],.seg button[aria-pressed="true"]{background:var(--on
     <div id="cores" class="seg" role="group" aria-label="Acabamento"><button data-c="branco" aria-pressed="true">Branco</button><button data-c="cinza" aria-pressed="false">Cinza</button><button data-c="preto" aria-pressed="false">Preto</button><button data-c="aco" aria-pressed="false">Aço Escovado</button></div>
     <div id="adesQ" class="seg" role="group" aria-label="Adesivo da tampa"><button data-a="fechado" aria-pressed="true">Bordas Fechadas</button><button data-a="canaletas" aria-pressed="false">Só Canaletas</button></div>
     <button id="bTour" aria-pressed="false">&#9654; Apresentar</button>
-    <div id="linhas" class="seg" role="group" aria-label="Linhas de interruptores"><button data-n="33" aria-pressed="true">3 · 3</button><button data-n="333" aria-pressed="false">3 · 3 · 3</button></div>
+    <div id="linhas" class="seg" role="group" aria-label="Linhas de interruptores"><button data-n="33" aria-pressed="false">3 · 3</button><button data-n="333" aria-pressed="true">3 · 3 · 3 ✓</button></div>
     <div id="corP" class="seg" role="group" aria-label="Cor do fundo do painel"><span class="rotSeg">Fundo</span><button data-p="branco" aria-pressed="true" aria-label="Fundo branco"></button><button data-p="preto" aria-pressed="false" aria-label="Fundo preto"></button></div>
     <div id="corM" class="seg" role="group" aria-label="Cor dos módulos"><span class="rotSeg">Módulos</span><button data-p="branco" aria-pressed="true" aria-label="Módulos brancos"></button><button data-p="preto" aria-pressed="false" aria-label="Módulos pretos"></button></div>
     <button id="bVer" aria-pressed="false">Ver verso</button>
@@ -248,7 +248,7 @@ function logoLk(g,cor,x,y,h){if(!LOGO_LK.complete||!LOGO_LK.naturalWidth)return;
 const K2=2.5;
 const cvP=document.createElement('canvas');cvP.width=PW*K2;cvP.height=PH*K2;
 const texPainel=new THREE.CanvasTexture(cvP);texPainel.colorSpace=THREE.SRGBColorSpace;texPainel.anisotropy=ANISO;
-let NLIN='33';var ROTOK=false;
+let NLIN='333';var ROTOK=false;
 /* espaçamento único de 50mm entre módulo e linhas; conjunto centrado entre o logo (até 490) e a base do painel (1600) */
 const LAY={2:{rows:[1110,1330],mod:825},3:{rows:[1000,1220,1440],mod:715}};
 let CORP='branco',CORM='branco';const TEMA_P={branco:{face:0xf6f6f4,borda:0xf2f0ea,txt:'#8a8a8e',verso:0xf1f1ef},preto:{face:0x151517,borda:0x1c1c1f,txt:'#9a9aa0',verso:0x1a1a1c}};
@@ -464,7 +464,7 @@ function montarLinhas(cfg){NLIN=cfg;
     ROT.filter(r=>r.t==='Módulo da Tela'||r.t==='Espaçador').forEach(r=>{r.o.position.y=(r.o.userData.y0??=r.o.position.y)+(700-L.mod);});
     [x,y]=P(485+95,L.rows[0]-TH/2+32);re.o.position.set(x-PIV.x,y-PIV.y,re.o.position.z);legSig='';
     document.querySelectorAll('#linhas button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===cfg));}}
-montarLinhas('33');
+montarLinhas('333');
 
 /* logo HomeKit: acrílico espelhado 3 mm */
 const texLogo=carrega('logo-homekit.png',THREE.SRGBColorSpace);
