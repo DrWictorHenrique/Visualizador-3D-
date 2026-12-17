@@ -41,7 +41,7 @@ button[aria-pressed="true"]{background:var(--on);color:var(--ontx)}
 <div id="cap"><h1>Suporte de Medalhas · FIEP</h1><p id="sub">Caixa Expositora para 4 Medalhas · Acrílico Cristal e Acrílico Preto · 2 Unidades</p></div>
 <div id="rotulos"></div><div id="med"></div>
 <div id="hud">
-  <div id="dica">Arraste para Girar &middot; Pince ou Role para Aproximar no Ponto</div>
+  <div id="dica">Arraste para Girar &middot; Pince ou Role para Aproximar</div>
   <div class="lin"><div class="seg" id="sV">
     <button data-v="frente">Frente</button><button data-v="tresq" aria-pressed="true">3/4</button>
     <button data-v="lado">Lado</button><button data-v="cima">Cima</button></div>
@@ -143,7 +143,7 @@ scene.add(new THREE.HemisphereLight(0xffffff,0x8e97a8,.3));
 
 const cam=new THREE.PerspectiveCamera(31,innerWidth/innerHeight,1,10000);
 const ctl=new OrbitControls(cam,ren.domElement);
-Object.assign(ctl,{enableDamping:true,dampingFactor:.07,enablePan:true,screenSpacePanning:true,zoomToCursor:true,zoomSpeed:1.1,minDistance:90,maxDistance:2000,maxPolarAngle:Math.PI*.49,autoRotate:true,autoRotateSpeed:1});
+Object.assign(ctl,{enableDamping:true,dampingFactor:.07,enablePan:false,enableZoom:false,maxPolarAngle:Math.PI*.49,autoRotate:true,autoRotateSpeed:1});
 const V0={frente:[0,.24,1],tresq:[.62,.42,.74],lado:[1,.24,.08],cima:[0,1,.3]};
 function enquadra(){const w=(duas?2*G.bw+60:G.bw)*1.08, h=(G.eb+G.ih+G.e)*1.9;
   const vf=cam.fov*Math.PI/180, hf=2*Math.atan(Math.tan(vf/2)*cam.aspect);
@@ -169,7 +169,8 @@ bD.onclick=()=>{duas=duas?0:1;bD.setAttribute('aria-pressed',!!duas);bD.textCont
 let tema='escuro';const aplica=()=>{const t=TEMA[tema];scene.background=t.bg;piso.material.opacity=t.sombra;
   document.body.classList.toggle('claro',tema==='claro');bT.setAttribute('aria-pressed',tema==='claro');};
 bT.onclick=()=>{tema=tema==='escuro'?'claro':'escuro';aplica();};aplica();
-ctl.addEventListener('start',()=>{tw=null;alvoLivre=true;setGira(false);document.getElementById('dica').classList.add('off');marca('');});
+ctl.touches={ONE:THREE.TOUCH.ROTATE,TWO:-1};
+ctl.addEventListener('start',()=>{tw=null;setGira(false);document.getElementById('dica').classList.add('off');marca('');});
 
 const ROT=[{t:'Cúpula Encaixada · Acrílico Cristal 3mm',p:[G.ow/2-30,G.eb+G.ih+G.e,G.od/2],cup:1},
   {t:'Suporte Individual · Acrílico Cristal 12mm',p:[-1.5*G.passo,G.eb+G.es+20,G.zp-22]},
@@ -192,14 +193,24 @@ cota([W2+10,0,D2],[W2+10,H,D2],cm(H),[1,0,0]);
 function cotas(){const vis=ab<.1&&du<.05;lm.opacity=vis?.28:0;COT.forEach(c=>{const v=c.p.clone().project(cam);
   c.el.style.transform='translate('+((v.x*.5+.5)*innerWidth-c.el.offsetWidth/2)+'px,'+((-v.y*.5+.5)*innerHeight+6)+'px)';c.el.style.opacity=vis&&v.z<1?.75:0;});}
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();calcV();ren.setSize(innerWidth,innerHeight);});
+let dAlvo=null;const lim=()=>{const d=enquadra();return [d*.55,d*1.7];};
+function zoom(f){if(tw)return;const [a,b]=lim();const r=dAlvo??cam.position.distanceTo(ctl.target);dAlvo=Math.min(b,Math.max(a,r*f));
+  setGira(false);document.getElementById('dica').classList.add('off');}
+ren.domElement.addEventListener('wheel',e=>{e.preventDefault();const d=e.deltaMode===1?e.deltaY*16:e.deltaY;zoom(Math.exp(Math.max(-60,Math.min(60,d))*.0016));},{passive:false});
+let pinca=null;const dd=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ren.domElement.addEventListener('touchstart',e=>{if(e.touches.length===2)pinca=dd(e.touches);},{passive:true});
+ren.domElement.addEventListener('touchmove',e=>{if(e.touches.length===2&&pinca){const n=dd(e.touches);zoom(pinca/n);pinca=n;}},{passive:true});
+ren.domElement.addEventListener('touchend',e=>{if(e.touches.length<2)pinca=null;},{passive:true});
 const ease=k=>k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2;let n=0,tA=performance.now();
 function quadro(){const ag=performance.now(),dt=Math.min(.1,(ag-tA)/1000);tA=ag;
   ab+=(abre-ab)*(1-Math.exp(-dt*4));du+=(duas-du)*(1-Math.exp(-dt*4));
   [c1,c2].forEach(c=>c.userData.cup.position.y=G.eb+ab*100);
   c1.position.x=-du*(G.bw/2+30);c2.position.x=du*(G.bw/2+30);if(!duas&&du<.01)c2.visible=false;
-  if(!alvoLivre||tw)ctl.target.lerp(alvo(),.1);
+  ctl.target.lerp(alvo(),.1);
   if(tw){const k=ease(Math.min(1,(ag-tw.t0)/1050));const s=new THREE.Spherical(tw.sA.radius+(tw.sB.radius-tw.sA.radius)*k,
-    tw.sA.phi+(tw.sB.phi-tw.sA.phi)*k,tw.sA.theta+tw.dT*k);cam.position.setFromSpherical(s).add(ctl.target);if(k>=1)tw=null;}
+    tw.sA.phi+(tw.sB.phi-tw.sA.phi)*k,tw.sA.theta+tw.dT*k);cam.position.setFromSpherical(s).add(ctl.target);if(k>=1)tw=null;dAlvo=null;}
+  else if(dAlvo!=null){const v=cam.position.clone().sub(ctl.target),r=v.length(),nr=r+(dAlvo-r)*(1-Math.exp(-dt*7));
+    cam.position.copy(ctl.target).add(v.multiplyScalar(nr/r));if(Math.abs(dAlvo-nr)<.3)dAlvo=null;}
   ctl.update();ren.render(scene,cam);rotulos();cotas();
   if(++n===3){const c=document.getElementById('carr');c.classList.add('off');setTimeout(()=>c.remove(),600);document.body.dataset.pronto='1';}}
 window.__quadro=quadro;
