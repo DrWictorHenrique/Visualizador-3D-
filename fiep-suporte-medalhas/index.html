@@ -61,7 +61,7 @@ button[aria-pressed="true"]{background:var(--on);color:var(--ontx)}
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const G = {"bw": 346, "bd": 96, "eb": 5, "es": 5, "sw": 319.4, "sd": 69.4, "ow": 326, "od": 76, "ih": 80, "e": 3, "T": 3.5, "n": 4, "passo": 80, "th": 15, "ep": 6, "c": 9.176380902050415, "zp": 17, "iw": 320, "id": 70, "nf": 7.6, "gap": 30, "perfil": [[0.0, 0.0], [0.0, 12.5], [0.05, 12.89], [0.2, 13.25], [0.44, 13.56], [0.75, 13.8], [1.11, 13.95], [1.5, 14.0], [4.0, 12.5], [4.0, 9.0], [6.59, 7.0], [9.18, 9.0], [14.8, 30.0], [16.3, 30.8], [17.69, 30.56], [19.03, 30.23], [20.3, 29.82], [21.52, 29.31], [22.68, 28.7], [23.79, 28.01], [24.84, 27.23], [25.83, 26.36], [26.77, 25.39], [27.65, 24.33], [28.47, 23.19], [29.24, 21.95], [29.94, 20.62], [30.6, 19.2], [31.19, 17.69], [31.73, 16.09], [32.21, 14.4], [32.64, 12.61], [33.01, 10.74], [33.32, 8.77], [33.57, 6.72], [33.77, 4.57], [33.91, 2.33], [34.0, 0.0], [30.0, 0.0], [30.0, -5.0], [2.0, -5.0], [2.0, 0.0], [0.0, 0.0]], "med": [60, 45, 45, 60]};
+const G = {"bw": 346, "bd": 96, "eb": 5, "es": 5, "sw": 319.4, "sd": 69.4, "ow": 326, "od": 76, "ih": 80, "e": 3, "T": 3.5, "n": 4, "passo": 80, "th": 15, "ep": 12, "c": 9.176380902050415, "zp": 17, "iw": 320, "id": 70, "nf": 7.6, "gap": 30, "perfil": [[0.0, 0.0], [0.0, 12.5], [0.05, 12.89], [0.2, 13.25], [0.44, 13.56], [0.75, 13.8], [1.11, 13.95], [1.5, 14.0], [4.0, 12.5], [4.0, 9.0], [6.59, 7.0], [9.18, 9.0], [14.8, 30.0], [16.3, 30.8], [17.69, 30.56], [19.03, 30.23], [20.3, 29.82], [21.52, 29.31], [22.68, 28.7], [23.79, 28.01], [24.84, 27.23], [25.83, 26.36], [26.77, 25.39], [27.65, 24.33], [28.47, 23.19], [29.24, 21.95], [29.94, 20.62], [30.6, 19.2], [31.19, 17.69], [31.73, 16.09], [32.21, 14.4], [32.64, 12.61], [33.01, 10.74], [33.32, 8.77], [33.57, 6.72], [33.77, 4.57], [33.91, 2.33], [34.0, 0.0], [30.0, 0.0], [30.0, -5.0], [2.0, -5.0], [2.0, 0.0], [0.0, 0.0]], "med": [60, 45, 45, 60]};
 const fmt=v=>String(Math.round(v)).replace('.',',');
 
 const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -119,7 +119,7 @@ function caixa(){const g=new THREE.Group();
   const th=G.th*Math.PI/180, surf=G.eb+G.es, Zp=G.zp;
   const sh=new THREE.Shape();G.perfil.forEach(([u,v],i)=>i?sh.lineTo(u,v):sh.moveTo(u,v));
   const geoP=new THREE.ExtrudeGeometry(sh,{depth:G.ep,bevelEnabled:true,bevelThickness:.25,bevelSize:.25,bevelSegments:2,curveSegments:8});
-  const matP=[face(6),aresta(.75)];
+  const matP=[face(12),aresta(.75)];
   for(let i=0;i<G.n;i++){const x=(i-(G.n-1)/2)*G.passo, D=G.med[i], R=D/2;
     [-1,1].forEach(k=>{const p=new THREE.Mesh(geoP,matP);p.rotation.y=Math.PI/2;p.position.set(x+k*(G.gap/2+G.ep/2)-G.ep/2,surf,Zp);g.add(p);});
     const dip=R-Math.sqrt(R*R-(G.gap/2)**2);
@@ -174,7 +174,7 @@ ctl.touches={ONE:THREE.TOUCH.ROTATE,TWO:-1};
 ctl.addEventListener('start',()=>{tw=null;setGira(false);document.getElementById('dica').classList.add('off');marca('');});
 
 const ROT=[{t:'Cúpula Encaixada · Acrílico Cristal 3mm',p:[G.ow/2-30,G.eb+G.ih+G.e,G.od/2],cup:1},
-  {t:'Suporte em Par com Vinco · Acrílico Cristal 6mm',p:[-1.5*G.passo+G.gap/2+G.ep,G.eb+G.es+20,G.zp-22]},
+  {t:'Suporte em Par com Vinco · Acrílico Cristal 12mm',p:[-1.5*G.passo+G.gap/2+G.ep,G.eb+G.es+20,G.zp-22]},
   {t:'Base · Acrílico Preto 5mm + 5mm',p:[-G.bw/2+20,G.eb/2,G.bd/2]}];
 ROT.forEach(r=>{const d=document.createElement('div');d.className='rot';d.innerHTML='<i></i><span></span>';d.querySelector('span').textContent=r.t;
   document.getElementById('rotulos').appendChild(d);r.el=d;r.v=new THREE.Vector3();});
