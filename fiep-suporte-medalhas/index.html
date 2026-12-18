@@ -48,7 +48,6 @@ button[aria-pressed="true"]{background:var(--on);color:var(--ontx)}
     </div>
   <div class="lin">
     <button id="bAbre" aria-pressed="false">Abrir Cúpula</button>
-    <button id="bDuas" aria-pressed="false">Ver as 2 Caixas</button>
     <button id="bGira" aria-pressed="true">Girar</button>
     <button id="bTema" aria-pressed="false">Fundo Claro</button>
   </div>
@@ -165,7 +164,7 @@ if(0)document.querySelectorAll('#sB button').forEach(b=>b.onclick=()=>{basesMat.
   document.querySelectorAll('#sB button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
 bG.onclick=()=>setGira(!ctl.autoRotate);
 bA.onclick=()=>{abre=abre?0:1;if(!tw&&!alvoLivre)vai('tresq');bA.setAttribute('aria-pressed',!!abre);bA.textContent=abre?'Fechar Cúpula':'Abrir Cúpula';};
-bD.onclick=()=>{duas=duas?0:1;bD.setAttribute('aria-pressed',!!duas);bD.textContent=duas?'Ver 1 Caixa':'Ver as 2 Caixas';c2.visible=true;
+if(bD)bD.onclick=()=>{duas=duas?0:1;bD.setAttribute('aria-pressed',!!duas);bD.textContent=duas?'Ver 1 Caixa':'Ver as 2 Caixas';c2.visible=true;
   setGira(false);vai('tresq');};
 let tema='escuro';const aplica=()=>{const t=TEMA[tema];scene.background=t.bg;piso.material.opacity=t.sombra;
   document.body.classList.toggle('claro',tema==='claro');bT.setAttribute('aria-pressed',tema==='claro');};
