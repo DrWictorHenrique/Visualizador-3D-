@@ -45,7 +45,7 @@ button[aria-pressed="true"]{background:var(--on);color:var(--ontx)}
   <div class="lin"><div class="seg" id="sV">
     <button data-v="frente">Frente</button><button data-v="tresq" aria-pressed="true">3/4</button>
     <button data-v="lado">Lado</button><button data-v="cima">Cima</button></div>
-    <div class="seg" id="sB"><button data-b="preto" aria-pressed="true">Base Preta</button><button data-b="branco">Branca</button></div></div>
+    </div>
   <div class="lin">
     <button id="bAbre" aria-pressed="false">Abrir Cúpula</button>
     <button id="bDuas" aria-pressed="false">Ver as 2 Caixas</button>
@@ -61,7 +61,7 @@ button[aria-pressed="true"]{background:var(--on);color:var(--ontx)}
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const G = {"bw": 346, "bd": 96, "eb": 5, "es": 5, "sw": 319.4, "sd": 69.4, "ow": 326, "od": 76, "ih": 80, "e": 3, "T": 3.5, "n": 4, "passo": 80, "th": 15, "ep": 12, "c": 9.176380902050415, "zp": 17, "iw": 320, "id": 70, "nf": 7.6, "gaps": [24, 12, 12, 24], "perfil": [[0.0, 0.0], [0.0, 12.5], [0.05, 12.89], [0.2, 13.25], [0.44, 13.56], [0.75, 13.8], [1.11, 13.95], [1.5, 14.0], [4.0, 12.5], [4.0, 9.0], [6.59, 7.0], [9.18, 9.0], [14.8, 30.0], [16.3, 30.8], [17.69, 30.56], [19.03, 30.23], [20.3, 29.82], [21.52, 29.31], [22.68, 28.7], [23.79, 28.01], [24.84, 27.23], [25.83, 26.36], [26.77, 25.39], [27.65, 24.33], [28.47, 23.19], [29.24, 21.95], [29.94, 20.62], [30.6, 19.2], [31.19, 17.69], [31.73, 16.09], [32.21, 14.4], [32.64, 12.61], [33.01, 10.74], [33.32, 8.77], [33.57, 6.72], [33.77, 4.57], [33.91, 2.33], [34.0, 0.0], [30.0, 0.0], [30.0, -5.0], [2.0, -5.0], [2.0, 0.0], [0.0, 0.0]], "med": [60, 45, 45, 60]};
+const G = {"bw": 346, "bd": 96, "eb": 5, "es": 5, "sw": 319.4, "sd": 69.4, "ow": 326, "od": 76, "ih": 80, "e": 3, "T": 3.5, "n": 4, "passo": 80, "th": 15, "ep": 12, "c": 9.176380902050415, "zp": 17, "iw": 320, "id": 70, "nf": 7.6, "gaps": [18, 18, 18, 18], "perfil": [[0.0, 0.0], [0.0, 12.5], [0.05, 12.89], [0.2, 13.25], [0.44, 13.56], [0.75, 13.8], [1.11, 13.95], [1.5, 14.0], [4.0, 12.5], [4.0, 9.0], [6.59, 7.0], [9.18, 9.0], [14.8, 30.0], [16.3, 30.8], [17.69, 30.56], [19.03, 30.23], [20.3, 29.82], [21.52, 29.31], [22.68, 28.7], [23.79, 28.01], [24.84, 27.23], [25.83, 26.36], [26.77, 25.39], [27.65, 24.33], [28.47, 23.19], [29.24, 21.95], [29.94, 20.62], [30.6, 19.2], [31.19, 17.69], [31.73, 16.09], [32.21, 14.4], [32.64, 12.61], [33.01, 10.74], [33.32, 8.77], [33.57, 6.72], [33.77, 4.57], [33.91, 2.33], [34.0, 0.0], [30.0, 0.0], [30.0, -5.0], [2.0, -5.0], [2.0, 0.0], [0.0, 0.0]], "med": [60, 45, 60, 45]};
 const fmt=v=>String(Math.round(v)).replace('.',',');
 
 const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -161,7 +161,7 @@ calcV();cam.position.set(...V.tresq);ctl.target.copy(alvo());ctl.update();
 const bG=document.getElementById('bGira'),bA=document.getElementById('bAbre'),bD=document.getElementById('bDuas'),bT=document.getElementById('bTema');
 const setGira=v=>{ctl.autoRotate=v;bG.setAttribute('aria-pressed',v);};
 document.querySelectorAll('#sV button').forEach(b=>b.onclick=()=>{setGira(false);vai(b.dataset.v);});
-document.querySelectorAll('#sB button').forEach(b=>b.onclick=()=>{basesMat.forEach(m=>m.material=[0,1,2,3,4,5].map(i=>{const mm=BASES[b.dataset.b]();return m.material[i]===m.material[2]&&i!==2&&i!==3?mm[1]:(i===2||i===3)?mm[0]:mm[1];}));
+if(0)document.querySelectorAll('#sB button').forEach(b=>b.onclick=()=>{basesMat.forEach(m=>m.material=[0,1,2,3,4,5].map(i=>{const mm=BASES[b.dataset.b]();return m.material[i]===m.material[2]&&i!==2&&i!==3?mm[1]:(i===2||i===3)?mm[0]:mm[1];}));
   document.querySelectorAll('#sB button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
 bG.onclick=()=>setGira(!ctl.autoRotate);
 bA.onclick=()=>{abre=abre?0:1;if(!tw&&!alvoLivre)vai('tresq');bA.setAttribute('aria-pressed',!!abre);bA.textContent=abre?'Fechar Cúpula':'Abrir Cúpula';};
