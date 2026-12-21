@@ -60,7 +60,7 @@ button[aria-pressed="true"]{background:var(--on);color:var(--ontx)}
 <script type="module">
 import * as THREE from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-const G = {"bw": 346, "bd": 96, "eb": 5, "es": 5, "sw": 319.4, "sd": 69.4, "ow": 326, "od": 76, "ih": 80, "e": 3, "T": 3.5, "n": 4, "passo": 80, "th": 15, "ep": 12, "c": 9.176380902050415, "zp": 17, "iw": 320, "id": 70, "nf": 7.6, "gaps": [18, 18, 18, 18], "perfil": [[0.0, 0.0], [0.0, 12.5], [0.05, 12.89], [0.2, 13.25], [0.44, 13.56], [0.75, 13.8], [1.11, 13.95], [1.5, 14.0], [4.0, 12.5], [4.0, 9.0], [6.59, 7.0], [9.18, 9.0], [14.8, 30.0], [16.3, 30.8], [17.69, 30.56], [19.03, 30.23], [20.3, 29.82], [21.52, 29.31], [22.68, 28.7], [23.79, 28.01], [24.84, 27.23], [25.83, 26.36], [26.77, 25.39], [27.65, 24.33], [28.47, 23.19], [29.24, 21.95], [29.94, 20.62], [30.6, 19.2], [31.19, 17.69], [31.73, 16.09], [32.21, 14.4], [32.64, 12.61], [33.01, 10.74], [33.32, 8.77], [33.57, 6.72], [33.77, 4.57], [33.91, 2.33], [34.0, 0.0], [30.0, 0.0], [30.0, -5.0], [2.0, -5.0], [2.0, 0.0], [0.0, 0.0]], "med": [60, 45, 60, 45]};
+const G = {"bw": 336, "bd": 86, "eb": 6, "es": 6, "sw": 319.4, "sd": 69.4, "ow": 326, "od": 76, "ih": 80, "e": 3, "T": 3.5, "n": 4, "passo": 80, "th": 15, "ep": 12, "c": 9.176380902050415, "zp": 17, "iw": 320, "id": 70, "nf": 7.6, "gaps": [18, 18, 18, 18], "perfil": [[0.0, 0.0], [0.0, 12.5], [0.05, 12.89], [0.2, 13.25], [0.44, 13.56], [0.75, 13.8], [1.11, 13.95], [1.5, 14.0], [4.0, 12.5], [4.0, 9.0], [6.59, 7.0], [9.18, 9.0], [14.8, 30.0], [16.3, 30.8], [17.69, 30.56], [19.03, 30.23], [20.3, 29.82], [21.52, 29.31], [22.68, 28.7], [23.79, 28.01], [24.84, 27.23], [25.83, 26.36], [26.77, 25.39], [27.65, 24.33], [28.47, 23.19], [29.24, 21.95], [29.94, 20.62], [30.6, 19.2], [31.19, 17.69], [31.73, 16.09], [32.21, 14.4], [32.64, 12.61], [33.01, 10.74], [33.32, 8.77], [33.57, 6.72], [33.77, 4.57], [33.91, 2.33], [34.0, 0.0], [30.0, 0.0], [30.0, -6.0], [2.0, -6.0], [2.0, 0.0], [0.0, 0.0]], "med": [60, 45, 60, 45]};
 const fmt=v=>String(Math.round(v)).replace('.',',');
 
 const ren=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
@@ -174,7 +174,7 @@ ctl.addEventListener('start',()=>{tw=null;setGira(false);document.getElementById
 
 const ROT=[{t:'Cúpula Encaixada · Acrílico Cristal 3mm',p:[G.ow/2-30,G.eb+G.ih+G.e,G.od/2],cup:1},
   {t:'Suporte em Par com Vinco · Acrílico Cristal 12mm',p:[-1.5*G.passo+G.gaps[0]/2+G.ep,G.eb+G.es+20,G.zp-22]},
-  {t:'Base · Acrílico Preto 5mm + 5mm',p:[-G.bw/2+20,G.eb/2,G.bd/2]}];
+  {t:'Base · Acrílico Preto 6mm + 6mm',p:[-G.bw/2+20,G.eb/2,G.bd/2]}];
 ROT.forEach(r=>{const d=document.createElement('div');d.className='rot';d.innerHTML='<i></i><span></span>';d.querySelector('span').textContent=r.t;
   document.getElementById('rotulos').appendChild(d);r.el=d;r.v=new THREE.Vector3();});
 function rotulos(){ROT.forEach(r=>{r.v.set(...r.p);if(r.cup)r.v.y+=ab*100;r.v.x+=c1.position.x;r.v.project(cam);
