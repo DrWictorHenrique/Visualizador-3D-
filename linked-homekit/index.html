@@ -142,7 +142,7 @@ const PCX=487/FOTO.s+113.5+485, PCY=1190, PX0=PCX-PW/2, PY0=PCY-PH/2, PY1=PY0+PH
 const FERRO=30, ZM=FERRO, ZP=ZM+ESP, VAO=10;   // ferro de 30 mm (profundidade a confirmar); tiras param a 10 mm da parede
 const MOD=300, MOD_AF=25;
 const P=(x,y)=>[PX0+x,PY1-y];
-const COLS=[230,510,790],ROWS=[1025,1245,1465],HV=[510,740],LAT=[[200,740],[820,740]];
+const COLS=[230,510,790],ROWS=[1010,1230,1450],HV=[510,725],LAT=[[200,725],[820,725]];
 
 const ren=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 ren.setPixelRatio(Math.min(devicePixelRatio,2)); ren.setSize(innerWidth,innerHeight);
@@ -294,7 +294,7 @@ function chapa(w,h,r,esp,furos,mats){const s=new THREE.Shape(arcShape(w,h,r).get
   furos.forEach(([cx,cy,a,b,q])=>s.holes.push(new THREE.Path(arcShape(a,b,Math.min(q,a/2-.01)).getPoints(16).map(p=>new THREE.Vector2(p.x-a/2+cx,p.y-b/2+cy)))));
   const g=new THREE.ExtrudeGeometry(s,{depth:esp-1,bevelEnabled:true,bevelThickness:.5,bevelSize:.5,bevelOffset:-.5,bevelSegments:2});g.translate(0,0,.5);
   const m=new THREE.Mesh(g,mats);m.castShadow=m.receiveShadow=true;alvos.push(m);return m;}
-const RAS=[];ROWS.forEach(y=>COLS.forEach(x=>RAS.push([x,y,150,130,0])));LAT.forEach(([x,y])=>RAS.push([x,y,130,150,1]));
+const RAS=[];ROWS.forEach(y=>COLS.forEach(x=>RAS.push([x,y,170,150,0])));LAT.forEach(([x,y])=>RAS.push([x,y,150,170,1]));
 const furoP=([x,y,w,h])=>[x-PW/2,PH/2-y,w,h,8];
 const furoHV=[HV[0]-PW/2,PH/2-HV[1],45,45,22.5];
 
@@ -322,7 +322,7 @@ function ima(x,y,lat){const m=new THREE.Mesh(new THREE.CylinderGeometry(6,6,1,28
 const mDest=new THREE.MeshBasicMaterial({color:0xe0242b,transparent:true,opacity:0,toneMapped:false,depthWrite:false});
 function dest(x,y,w,h,r,lat){const e=5,s=arcShape(w+2*e,h+2*e,r+e);s.holes.push(new THREE.Path(arcShape(w,h,r).getPoints(16).map(p=>new THREE.Vector2(p.x+e,p.y+e))));
   const g=new THREE.ShapeGeometry(s,16);g.translate(-w/2-e,-h/2-e,0);const m=new THREE.Mesh(g,mDest);m.position.set(...P(x,y),ZP+.5);ad(m,1);if(lat)SOLAT.push(m);}
-RAS.forEach(([x,y,w,h,l])=>{const [a,b]=l?[55,90]:[90,55];for(const i of[-1,1])for(const j of[-1,1])ima(x+a*i,y+b*j,l);dest(x,y,w,h,8,l);});
+RAS.forEach(([x,y,w,h,l])=>{const [a,b]=l?[70,100]:[100,70];for(const i of[-1,1])for(const j of[-1,1])ima(x+a*i,y+b*j,l);dest(x,y,w,h,8,l);});
 for(const i of[-1,1])for(const j of[-1,1])ima(HV[0]+77.5*i,HV[1]+77.5*j,0);
 dest(...HV,45,45,22.49,0);
 
@@ -481,14 +481,14 @@ const ROT=[
   ancora(...P(30,480),ZP,1,'Painel de Fundo','Acrílico Branco 8mm · 1020 × 1650mm'),
   ancora(mx-MOD/2+20,my+MOD/2-20,ZMOD,3,'Módulo do HomeView','Acrílico Branco 8mm · 300 × 300mm'),
   ancora(mx-90,my-40,ZP+MOD_AF/2,2,'Espaçador com LED','180 × 180mm · Afasta 25mm'),
-  ancora(...P(130,650),ZP+ESP,2,'Peças ao Lado do HomeView','Acrílico Branco 8mm · 170 × 230mm · 2 Peças',0,1),
-  ancora(...P(130,960),ZP+ESP,2,'Módulos de Interruptor','Acrílico Branco 8mm · 230 × 170mm · 9 Peças'),
-  ancora(...P(305,1190),ZP,1,'Rasgos do Fundo','150 × 130mm · Passa Placa 4x2 e 4x4'),
-  ancora(...P(420,1520),ZP,1,'Ímãs de Neodímio','12mm · 4 por Módulo'),
+  ancora(...P(130,632),ZP+ESP,2,'Peças ao Lado do HomeView','Acrílico Branco 8mm · 170 × 230mm · 2 Peças',0,1),
+  ancora(...P(130,942),ZP+ESP,2,'Módulos de Interruptor','Acrílico Branco 8mm · 230 × 170mm · 9 Peças'),
+  ancora(...P(315,1180),ZP,1,'Rasgos do Fundo','170 × 150mm · Passa Placa 4x2 e 4x4'),
+  ancora(...P(410,1520),ZP,1,'Ímãs de Neodímio','12mm · 4 por Módulo'),
   ancora(...P(930,900),0,.5,'Estrutura de Ferro','Tubo de 30mm Pintado de Branco',1),
   ancora(...P(975,400),VAO+4,1,'Tiras de Acrílico','Acendem na Lateral',1),
   ancora(...P(60,1400),ZM-3,1,'Fita LED COB','Branco Quente, Voltada para a Parede',1),
-  ancora(...P(690,1300),ZM,1,'Rasgos do Fundo','Livres do Ferro e dos Ímãs',2)];
+  ancora(...P(700,1290),ZM,1,'Rasgos do Fundo','Livres do Ferro e dos Ímãs',2)];
 const leg=document.getElementById('leg'),legOl=leg.querySelector('ol');let legSig='';
 const $=i=>document.getElementById(i),bM=$('bMat'),bV=$('bVer'),bR=$('bRas'),bD=$('bMed');
 const poe=(b,v,a,c)=>{b.setAttribute('aria-pressed',!!v);if(a)b.textContent=v?c:a;};
@@ -508,7 +508,7 @@ document.querySelectorAll('#pecas button').forEach(b=>b.onclick=()=>pecas(+b.dat
 
 const bT=$('bTour'),tTxt=$('tourTxt');let tourT=null;
 const ROTEIRO=[['parede','Painel HomeKit na Parede'],['frente','Duas Peças Menores ao Lado do HomeView'],['detalhe','HomeView Continua em Destaque'],
-  ['ras','Rasgos de 150 × 130mm no Fundo'],['montar','Os Módulos Escondem os Rasgos'],['ver','Verso · Ferro, LED e Rasgos'],['mat','Camadas e Materiais'],['parede','Painel HomeKit']];
+  ['ras','Rasgos de 170 × 150mm no Fundo'],['montar','Os Módulos Escondem os Rasgos'],['ver','Verso · Ferro, LED e Rasgos'],['mat','Camadas e Materiais'],['parede','Painel HomeKit']];
 function paraTour(){if(!tourT)return;clearTimeout(tourT);tourT=null;poe(bT,0);bT.innerHTML='&#9654; Apresentar';tTxt.classList.remove('on');}
 function passo(i){if(i>=ROTEIRO.length){paraTour();return;}const [v,t]=ROTEIRO[i];
   if(['ras','ver','mat'].includes(v))modo(v);else{if(matA||verA||tirA||v==='montar')modo('');if(v!=='montar')aplica(v,true);}
@@ -523,13 +523,13 @@ function cota(a,b,txt,g_,lat=0){const pa=new THREE.Object3D(),pb=new THREE.Objec
   COT.push({pa,pb,g,g_,lat,va:new THREE.Vector3(),vb:new THREE.Vector3()});}
 cota([0,1715],[1020,1715],'1020mm','tot');cota([1085,0],[1085,1650],'1650mm','tot');
 const zm=ZP+ESP;
-cota([115,600,zm],[285,600,zm],'170','med',1);cota([85,625,zm],[85,855,zm],'230','med',1);
-cota([285,740,zm],[360,740,zm],'75','med',1);cota([660,740,zm],[735,740,zm],'75','med',1);
-cota([360,565,ZMOD],[660,565,ZMOD],'300','med');
-cota([115,1122,zm],[345,1122,zm],'230','med');cota([85,940,zm],[85,1110,zm],'170','med');cota([345,1025,zm],[395,1025,zm],'50','med');
-cota([135,640],[265,640],'130','ras',1);cota([95,665],[95,815],'150','ras',1);
-cota([155,935],[305,935],'150','ras');cota([95,960],[95,1090],'130','ras');cota([435,1355],[585,1355],'150','ras');cota([895,1180],[895,1310],'130','ras');
-cota([487.5,690],[532.5,690],'Ø45','ras');
+cota([115,585,zm],[285,585,zm],'170','med',1);cota([85,610,zm],[85,840,zm],'230','med',1);
+cota([285,725,zm],[360,725,zm],'75','med',1);cota([660,725,zm],[735,725,zm],'75','med',1);
+cota([360,550,ZMOD],[660,550,ZMOD],'300','med');
+cota([115,1107,zm],[345,1107,zm],'230','med');cota([85,925,zm],[85,1095,zm],'170','med');cota([345,1010,zm],[395,1010,zm],'50','med');
+cota([125,615],[275,615],'150','ras',1);cota([90,640],[90,810],'170','ras',1);
+cota([145,910],[315,910],'170','ras');cota([95,935],[95,1085],'150','ras');
+cota([487.5,675],[532.5,675],'Ø45','ras');
 
 const px=v=>[(v.x*.5+.5)*innerWidth,(-v.y*.5+.5)*innerHeight];
 function cotas(){COT.forEach(c=>{const op=(c.lat&&!comLat)||ver>.02?0:c.g_==='ras'?tir*(1-mat):c.g_==='med'?med*(1-tir)*(1-mat):Math.max(mat>.4?mat:0,med,tir);
